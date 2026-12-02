@@ -28,6 +28,9 @@
         <a href="#support" data-nav class="nav-link flex items-center gap-3 rounded-xl px-3 py-3 text-slate-200 hover:bg-white/10"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13H2v4h4v-4zm16 0h2v4h-4v-4zM8 20h8"/></svg>Support</a>
       </nav>
       <div class="border-t border-white/10 p-3">
-        <a href="#logout" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-200 hover:bg-white/10"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>Logout</a>
+        <form method="POST" action="{{ route('admin.logout') }}" class="m-0">
+          @csrf
+          <button type="submit" class="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-200 hover:bg-white/10"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>Logout</button>
+        </form>
       </div>
     </aside>

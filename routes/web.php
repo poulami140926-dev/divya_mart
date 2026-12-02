@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AuthController;
 use Illuminate\Support\Facades\Route;
 
 // User Storefront Routes
@@ -21,7 +22,11 @@ Route::view('/track-order', 'order-success')->name('track');
 
 // Admin Portal Routes
 Route::prefix('admin')->name('admin.')->group(function () {
-    Route::view('/', 'admin.dashboard')->name('dashboard');
+    Route::middleware('guest')->get('/login', [AuthController::class, 'create'])->name('login');
+    Route::middleware('guest')->post('/login', [AuthController::class, 'store'])->name('login.store');
+    Route::middleware('auth')->post('/logout', [AuthController::class, 'destroy'])->name('logout');
+
+    Route::middleware(['auth', 'admin'])->get('/', 'App\Http\Controllers\Admin\AdminDashboardController@index')->name('dashboard');
 });
 
 // Vendor Portal Routes
