@@ -110,7 +110,6 @@
               {{ $errors->first() }}
             </div>
           @endif
-
           <form action="{{ route('admin.login.store') }}" method="POST" class="space-y-4">
             @csrf
             <!-- Email -->

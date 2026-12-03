@@ -83,6 +83,9 @@
                 <li>
                   <a href="{{ route('contact') }}"><i class="bi bi-chevron-right"></i> Contact Us</a>
                 </li>
+                <li>
+                  <a href="{{ route('seller.join') }}"><i class="bi bi-chevron-right"></i> Join as Seller</a>
+                </li>
               </ul>
             </div>
 
@@ -166,6 +169,14 @@
                   <h6>+91 9876543210</h6>
                 </div>
               </div>
+
+              <a href="{{ route('seller.join') }}" class="footer-help footer-seller-link">
+                <i class="bi bi-shop-window"></i>
+                <div>
+                  <small>Grow With DivyaMart</small>
+                  <h6>Join as Seller <i class="bi bi-arrow-right"></i></h6>
+                </div>
+              </a>
             </div>
           </div>
         </div>

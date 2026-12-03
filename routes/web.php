@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\SellerRegistrationController;
 use Illuminate\Support\Facades\Route;
 
 // User Storefront Routes
@@ -19,6 +20,13 @@ Route::view('/login', 'login')->name('login');
 Route::view('/register', 'register')->name('register');
 Route::view('/order-success', 'order-success')->name('order.success');
 Route::view('/track-order', 'order-success')->name('track');
+
+// Seller Onboarding Routes
+Route::get('/join-as-seller', [SellerRegistrationController::class, 'create'])->name('seller.join');
+Route::post('/join-as-seller/validate-step', [SellerRegistrationController::class, 'validateStep'])->name('seller.join.validate-step');
+Route::post('/join-as-seller/reset', [SellerRegistrationController::class, 'resetDraft'])->name('seller.join.reset');
+Route::post('/join-as-seller', [SellerRegistrationController::class, 'store'])->name('seller.join.store');
+Route::get('/join-as-seller/success/{applicationNumber}', [SellerRegistrationController::class, 'success'])->name('seller.join.success');
 
 // Admin Portal Routes
 Route::prefix('admin')->name('admin.')->group(function () {
