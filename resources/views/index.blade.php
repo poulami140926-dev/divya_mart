@@ -5,6 +5,7 @@
 @section('content')
 <!-- HERO -->
 
+    @if ($homeBanners->isNotEmpty())
     <section class="hero-section">
       <div class="container">
         <div class="row g-3">
@@ -16,90 +17,19 @@
               data-bs-interval="4000"
             >
               <div class="carousel-indicators">
-                <button
-                  type="button"
-                  data-bs-target="#heroSlider"
-                  data-bs-slide-to="0"
-                  class="active"
-                ></button>
-                <button
-                  type="button"
-                  data-bs-target="#heroSlider"
-                  data-bs-slide-to="1"
-                ></button>
-                <button
-                  type="button"
-                  data-bs-target="#heroSlider"
-                  data-bs-slide-to="2"
-                ></button>
+                @foreach ($homeBanners as $index => $banner)
+                  <button type="button" data-bs-target="#heroSlider" data-bs-slide-to="{{ $index }}" class="{{ $loop->first ? 'active' : '' }}" aria-label="Slide {{ $index + 1 }}"></button>
+                @endforeach
               </div>
 
               <div class="carousel-inner">
-                <!-- SLIDE 1 -->
-                <div class="carousel-item active">
-                  <div
-                    class="hero-main"
-                    style="background-image: url({{ asset('img/elec.png') }})"
-                  >
-                    <div class="hero-overlay"></div>
-
-                    <div class="hero-content">
-                      <span class="tag">⚡ MEGA ELECTRONICS SALE</span>
-                      <h1>Discover The Future Of Electronics!</h1>
-                      <p>
-                        Explore smartphones, laptops, smart gadgets and premium
-                        electronics at unbeatable prices.
-                      </p>
-                      <a href="#" class="hero-btn">
-                        SHOP ELECTRONICS <i class="bi bi-arrow-right"></i>
-                      </a>
-                    </div>
+                @foreach ($homeBanners as $banner)
+                  <div class="carousel-item {{ $loop->first ? 'active' : '' }}">
+                    <a href="{{ $banner->link_url }}" class="hero-banner-link" aria-label="{{ $banner->title }}">
+                      <div class="hero-main"style="background-image: url('{{ asset('storage/' . $banner->image_path) }}')" aria-hidden="true"></div>
+                    </a>
                   </div>
-                </div>
-
-                <!-- SLIDE 2 -->
-                <div class="carousel-item">
-                  <div
-                    class="hero-main"
-                    style="background-image: url({{ asset('img/ev.png') }})"
-                  >
-                    <div class="hero-overlay"></div>
-
-                    <div class="hero-content">
-                      <span class="tag">⚡ POWER YOUR EV JOURNEY</span>
-                      <h1>Go Electric. Go Smarter. Go Further!</h1>
-                      <p>
-                        Discover EV chargers, charging cables, batteries and
-                        smart electric vehicle accessories.
-                      </p>
-                      <a href="#" class="hero-btn">
-                        EXPLORE EV PRODUCTS <i class="bi bi-arrow-right"></i>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- SLIDE 3 -->
-                <div class="carousel-item">
-                  <div
-                    class="hero-main"
-                    style="background-image: url({{ asset('img/puja.png') }})"
-                  >
-                    <div class="hero-overlay"></div>
-
-                    <div class="hero-content">
-                      <span class="tag">🪔 FESTIVE & PUJA COLLECTION</span>
-                      <h1>Bring Light & Devotion To Every Celebration!</h1>
-                      <p>
-                        Discover LED Diyas, electric Aarti, Mandir Lights,
-                        electronic bells and beautiful festive decorations.
-                      </p>
-                      <a href="#" class="hero-btn">
-                        SHOP PUJA COLLECTION <i class="bi bi-arrow-right"></i>
-                      </a>
-                    </div>
-                  </div>
-                </div>
+                @endforeach
               </div>
 
               <button
@@ -124,101 +54,65 @@
         </div>
       </div>
     </section>
+    @endif
 
     <!-- CATEGORY -->
 
+    @if ($categories->isNotEmpty())
     <section class="category-section">
       <div class="container">
         <div class="section-heading">
           <h2>Shop By <span>Category</span></h2>
-          <a href="#" class="view-all">VIEW ALL →</a>
+          <a href="{{ route('categories') }}" class="view-all">VIEW ALL →</a>
         </div>
 
-        <div class="row g-3">
-          <div class="col-4 col-md-2">
-            <a href="#">
-              <div class="category-card">
-                <div class="category-icon cat-1">
-                  <i class="bi bi-phone"></i>
+        <div class="row g-1 g-md-3">
+          @foreach ($categories as $category)
+            <div class="col-2 col-md-2">
+              <a href="{{ route('categories', ['category' => $category->id]) }}" class="category-link">
+                <div class="category-card">
+                  @if ($category->image_path)
+                    <img
+                      class="category-image"
+                      src="{{ asset('storage/' . $category->image_path) }}"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  @else
+                    <div class="category-image-placeholder" aria-hidden="true"></div>
+                  @endif
+                  <h6>{{ $category->name }}</h6>
                 </div>
-                <h6>Mobile & Gadgets</h6>
-              </div>
-            </a>
-          </div>
-
-          <div class="col-4 col-md-2">
-            <a href="#">
-              <div class="category-card">
-                <div class="category-icon cat-2">
-                  <i class="bi bi-tv"></i>
-                </div>
-                <h6>TV & Entertainment</h6>
-              </div>
-            </a>
-          </div>
-
-          <div class="col-4 col-md-2">
-            <a href="#">
-              <div class="category-card">
-                <div class="category-icon cat-3">
-                  <i class="bi bi-plug"></i>
-                </div>
-                <h6>Home Appliances</h6>
-              </div>
-            </a>
-          </div>
-
-          <div class="col-4 col-md-2">
-            <a href="#">
-              <div class="category-card">
-                <div class="category-icon cat-4">
-                  <i class="bi bi-battery-charging"></i>
-                </div>
-                <h6>EV Accessories</h6>
-              </div>
-            </a>
-          </div>
-
-          <div class="col-4 col-md-2">
-            <a href="#">
-              <div class="category-card">
-                <div class="category-icon cat-5">
-                  <i class="bi bi-lightbulb"></i>
-                </div>
-                <h6>Puja Electronics</h6>
-              </div>
-            </a>
-          </div>
-
-          <div class="col-4 col-md-2">
-            <a href="#">
-              <div class="category-card">
-                <div class="category-icon cat-6">
-                  <i class="bi bi-speaker"></i>
-                </div>
-                <h6>Sound & Lighting</h6>
-              </div>
-            </a>
-          </div>
+              </a>
+            </div>
+          @endforeach
         </div>
       </div>
     </section>
+    @endif
 
     <!-- PROMOTIONAL BANNERS -->
 
+    @if ($tilePromotions->isNotEmpty())
     <section class="promo-section">
       <div class="container">
-        <div class="row g-3">
-          <div class="col-md-6">
-            <img src="{{ asset('img/ev1.png') }}" />
-          </div>
-
-          <div class="col-md-6">
-            <img src="{{ asset('img/puja2.png') }}" />
-          </div>
+        <div class="row g-3 promo-slider" role="region" aria-label="Promotional banners" tabindex="0">
+          @foreach ($tilePromotions as $promotion)
+            <div class="col-md-6 promo-slide">
+              @if ($promotion->link_url)
+                <a href="{{ $promotion->link_url }}">
+                  <img src="{{ $promotion->imageUrl() }}" alt="{{ $promotion->title }}" />
+                </a>
+              @else
+                <img src="{{ $promotion->imageUrl() }}" alt="{{ $promotion->title }}" />
+              @endif
+            </div>
+          @endforeach
         </div>
       </div>
     </section>
+    @endif
 
     <!-- TRENDING PRODUCTS -->
 
@@ -380,6 +274,7 @@
       </div>
     </section>
 
+    @foreach ($calloutPromotions as $promotion)
     <section class="offer-cta-section">
       <div class="container">
         <div class="offer-cta-box">
@@ -387,44 +282,49 @@
           <div class="offer-bg-circle circle-two"></div>
 
           <div class="offer-content">
+            @if ($promotion->label)
             <span class="offer-label">
               <i class="bi bi-lightning-charge-fill"></i>
-              LIMITED TIME OFFER
+              {{ $promotion->label }}
             </span>
+            @endif
 
             <h2>
-              Big Deals.<br />
-              <span>Bigger Savings!</span>
+              {{ $promotion->title }}
+              @if ($promotion->highlighted_text)<br /><span>{{ $promotion->highlighted_text }}</span>@endif
             </h2>
 
-            <p>
-              Upgrade your lifestyle with amazing electronics, smart gadgets, EV
-              accessories and more.
-            </p>
+            @if ($promotion->description)<p>{{ $promotion->description }}</p>@endif
 
             <div class="offer-bottom">
-              <a href="#" class="offer-shop-btn">
-                SHOP NOW
-                <i class="bi bi-arrow-right"></i>
-              </a>
+              @if ($promotion->button_text && $promotion->link_url)
+                <a href="{{ $promotion->link_url }}" class="offer-shop-btn">
+                  {{ $promotion->button_text }}
+                  <i class="bi bi-arrow-right"></i>
+                </a>
+              @endif
 
-              <span class="offer-note">
-                <i class="bi bi-check-circle-fill"></i>
-                Exciting Deals Await!
-              </span>
+              @if ($promotion->supporting_text)
+                <span class="offer-note">
+                  <i class="bi bi-check-circle-fill"></i>
+                  {{ $promotion->supporting_text }}
+                </span>
+              @endif
             </div>
           </div>
 
           <div class="offer-image-area">
-            <div class="offer-discount">
-              <small>UP TO</small>
-              <strong>50%</strong>
-              <span>OFF</span>
-            </div>
+            @if ($promotion->discount_percentage !== null)
+              <div class="offer-discount">
+                <small>UP TO</small>
+                <strong>{{ $promotion->discount_percentage }}%</strong>
+                <span>OFF</span>
+              </div>
+            @endif
 
             <img
-              src="{{ asset('img/cta.png') }}"
-              alt="Electronics Special Offers"
+              src="{{ $promotion->imageUrl() }}"
+              alt="{{ $promotion->title }}"
               class="offer-product-img"
             />
           </div>
@@ -437,6 +337,7 @@
         </div>
       </div>
     </section>
+    @endforeach
 
     <section class="products-section">
       <div class="container">

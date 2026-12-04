@@ -52,6 +52,17 @@
     <div>
       <p class="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Preferences</p>
       <div class="space-y-0.5">
+        <details class="group" {{ request()->routeIs('admin.web-settings.*') ? 'open' : '' }}>
+          <summary class="flex cursor-pointer list-none items-center gap-3 rounded-md border-l-2 px-3 py-2.5 transition hover:bg-white/5 hover:text-white {{ request()->routeIs('admin.web-settings.*') ? 'border-orange-400 bg-white/10 font-medium text-white' : 'border-transparent text-slate-300' }}">
+            <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5m8-5v5"/></svg>
+            <span class="flex-1">Web settings</span>
+            <svg class="h-4 w-4 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="ml-5 mt-1 space-y-0.5 border-l border-white/10 pl-3">
+            <a href="{{ route('admin.web-settings.banners.index') }}" class="block rounded-md px-3 py-2 text-sm transition hover:bg-white/5 hover:text-white {{ request()->routeIs('admin.web-settings.banners.*') ? 'bg-white/10 font-medium text-white' : 'text-slate-300' }}" @if (request()->routeIs('admin.web-settings.banners.*')) aria-current="page" @endif>Home banners</a>
+            <a href="{{ route('admin.web-settings.promotions.index') }}" class="block rounded-md px-3 py-2 text-sm transition hover:bg-white/5 hover:text-white {{ request()->routeIs('admin.web-settings.promotions.*') ? 'bg-white/10 font-medium text-white' : 'text-slate-300' }}" @if (request()->routeIs('admin.web-settings.promotions.*')) aria-current="page" @endif>Offers &amp; promotions</a>
+          </div>
+        </details>
         <a href="#settings" data-nav class="nav-link flex items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-slate-300 hover:bg-white/5 hover:text-white"><svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.8 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2z"/></svg>Settings</a>
         <a href="#support" data-nav class="nav-link flex items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-slate-300 hover:bg-white/5 hover:text-white"><svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13H2v4h4v-4zm16 0h2v4h-4v-4zM8 20h8"/></svg>Support</a>
       </div>

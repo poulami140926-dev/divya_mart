@@ -8,7 +8,7 @@
     <span>Profile</span>
   </a>
   
-  <a href="{{ route('products') }}" @if (request()->routeIs('products', 'products.ev', 'products.puja')) aria-current="page" @endif>
+  <a href="{{ route('categories') }}" @if (request()->routeIs('categories')) aria-current="page" @endif>
     <i class="bi bi-grid" aria-hidden="true"></i>
     <span>Categories</span>
   </a>

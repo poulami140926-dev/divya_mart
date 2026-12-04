@@ -129,69 +129,42 @@
               </ul>
             </li>
 
-            <li class="nav-item dropdown">
-              <a
-                class="nav-link dropdown-toggle"
-                href="#"
-                data-bs-toggle="dropdown"
-              >
-                <i class="bi bi-phone"></i>
-                Mobile & Gadgets
-              </a>
-
-              <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="#">Smartphones</a></li>
-                <li><a class="dropdown-item" href="#">Smart Watches</a></li>
-                <li><a class="dropdown-item" href="#">Headphones</a></li>
-                <li>
-                  <a class="dropdown-item" href="#">Mobile Accessories</a>
+            @foreach ($navCategories as $navCategory)
+              @php($isCurrentCategory = request()->routeIs('categories') && (string) request('category') === (string) $navCategory->id)
+              @if ($navCategory->children->isNotEmpty())
+                <li class="nav-item dropdown">
+                  <a
+                    class="nav-link dropdown-toggle {{ $isCurrentCategory ? 'active' : '' }}"
+                    href="{{ route('categories', ['category' => $navCategory->id]) }}"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                  >
+                    <i class="bi bi-tag"></i>
+                    {{ $navCategory->name }}
+                  </a>
+                  <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{{ route('categories', ['category' => $navCategory->id]) }}">All {{ $navCategory->name }}</a></li>
+                    @foreach ($navCategory->children as $subcategory)
+                      <li><a class="dropdown-item" href="{{ route('categories', ['category' => $navCategory->id]) }}">{{ $subcategory->name }}</a></li>
+                    @endforeach
+                  </ul>
                 </li>
-              </ul>
-            </li>
-
-            <li class="nav-item dropdown">
-              <a
-                class="nav-link dropdown-toggle"
-                href="#"
-                data-bs-toggle="dropdown"
-              >
-                <i class="bi bi-house-gear"></i>
-                Home Appliances
-              </a>
-
-              <ul class="dropdown-menu">
-                <li>
-                  <a class="dropdown-item" href="#">Kitchen Appliances</a>
+              @else
+                <li class="nav-item">
+                  <a
+                    class="nav-link {{ $isCurrentCategory ? 'active' : '' }}"
+                    href="{{ route('categories', ['category' => $navCategory->id]) }}"
+                    @if ($isCurrentCategory) aria-current="page" @endif
+                  >
+                    <i class="bi bi-tag"></i>
+                    {{ $navCategory->name }}
+                  </a>
                 </li>
-                <li><a class="dropdown-item" href="#">LED & Lighting</a></li>
-                <li><a class="dropdown-item" href="#">TV & Audio</a></li>
-                <li><a class="dropdown-item" href="#">Home Electronics</a></li>
-              </ul>
-            </li>
+              @endif
+            @endforeach
 
             <li class="nav-item">
-              <a class="nav-link {{ request()->routeIs('products.ev') ? 'active' : '' }}" href="{{ route('products.ev') }}">
-                <i class="bi bi-lightning-charge"></i>
-                EV Products
-              </a>
-            </li>
-
-            <li class="nav-item">
-              <a class="nav-link {{ request()->routeIs('products.puja') ? 'active' : '' }}" href="{{ route('products.puja') }}">
-                <i class="bi bi-lamp"></i>
-                Puja Samagri
-              </a>
-            </li>
-
-            <li class="nav-item">
-              <a class="nav-link {{ request()->routeIs('astrology') ? 'active' : '' }}" href="{{ route('astrology') }}">
-                <i class="bi bi-stars"></i>
-                Astrology
-              </a>
-            </li>
-
-            <li class="nav-item">
-              <a class="nav-link" href="#">
+              <a class="nav-link {{ request()->routeIs('categories') ? 'active' : '' }}" href="{{ route('categories') }}">
                 <i class="bi bi-gem"></i>
                 Others
               </a>

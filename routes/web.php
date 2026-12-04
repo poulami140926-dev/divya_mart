@@ -2,12 +2,17 @@
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\HomeBannerController;
+use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\SellerApplicationsController;
+use App\Http\Controllers\CategoryBrowserController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\SellerRegistrationController;
 use Illuminate\Support\Facades\Route;
 
 // User Storefront Routes
-Route::view('/', 'index')->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/categories', [CategoryBrowserController::class, 'index'])->name('categories');
 Route::view('/about', 'about')->name('about');
 Route::view('/products', 'products')->name('products');
 Route::view('/ev-products', 'products')->name('products.ev');
@@ -47,6 +52,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
         Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
         Route::patch('/categories/{category}/restore', [CategoryController::class, 'restore'])->name('categories.restore');
+
+        Route::resource('web-settings/banners', HomeBannerController::class)
+            ->except(['show'])
+            ->names('web-settings.banners');
+        Route::resource('web-settings/promotions', PromotionController::class)
+            ->except(['show'])
+            ->names('web-settings.promotions');
     });
 });
 

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Category;
 use App\Models\Seller;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -21,6 +22,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        View::composer('partials.header', function ($view): void {
+            $view->with(
+                'navCategories',
+                Category::query()
+                    ->whereNull('parent_id')
+                    ->with(['children' => fn ($query) => $query->orderBy('name')])
+                    ->orderBy('name')
+                    ->limit(5)
+                    ->get()
+            );
+        });
+
         View::composer('admin.partials.sidebar', function ($view): void {
             $view->with(
                 'pendingSellerApplicationsCount',
