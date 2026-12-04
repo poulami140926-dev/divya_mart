@@ -99,7 +99,9 @@
               <tr class="hover:bg-slate-50/70">
                 <td class="px-4 py-3.5 sm:px-5">
                   @if ($category->image_path)
-                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($category->image_path) }}" alt="{{ $category->name }}" class="h-10 w-10 rounded border border-slate-200 object-cover" />
+                    <img src="{{ asset('storage/' . $category->image_path) }}"
+                    alt="{{ $category->name }}"
+                    class="h-10 w-10 rounded border border-slate-200 object-cover">
                   @else
                     <span class="text-xs text-slate-400">—</span>
                   @endif

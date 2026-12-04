@@ -39,6 +39,10 @@ let cartCount = 0;
 function addCart() {
     cartCount++;
     document.getElementById("cartCount").innerText = cartCount;
+    const mobileCartCount = document.getElementById("mobileCartCount");
+    if (mobileCartCount) {
+        mobileCartCount.innerText = cartCount;
+    }
 }
 
 // IMAGE GALLERY

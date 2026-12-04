@@ -37,21 +37,32 @@
 
           <div class="col-5 col-md-3">
             <div class="header-action">
-              <a href="{{ route('login') }}">
+              <a href="{{ route('login') }}" class="header-account-action">
                 <i class="bi bi-person-circle"></i>
                 <small>Account</small>
               </a>
 
-              <a href="{{ route('wishlist') }}">
+              <a href="{{ route('wishlist') }}" aria-label="Wishlist">
                 <i class="bi bi-heart"></i>
                 <small>Wishlist</small>
               </a>
 
-              <a href="{{ route('cart') }}">
+              <a href="{{ route('cart') }}" class="header-cart-action">
                 <i class="bi bi-cart3"></i>
                 <span class="cart-count" id="cartCount">0</span>
                 <small>Cart</small>
               </a>
+              <button
+                class="mobile-menu-toggle d-md-none"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainMenu"
+                aria-controls="mainMenu"
+                aria-expanded="false"
+                aria-label="Toggle navigation menu"
+              >
+                <i class="bi bi-list" aria-hidden="true"></i>
+              </button>
             </div>
           </div>
 
@@ -74,6 +85,9 @@
           type="button"
           data-bs-toggle="collapse"
           data-bs-target="#mainMenu"
+          aria-controls="mainMenu"
+          aria-expanded="false"
+          aria-label="Toggle navigation menu"
         >
           <span class="navbar-toggler-icon"></span>
         </button>
