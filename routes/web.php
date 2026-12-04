@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\SellerApplicationsController;
 use App\Http\Controllers\CategoryBrowserController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\SellerAuthController;
 use App\Http\Controllers\SellerRegistrationController;
 use Illuminate\Support\Facades\Route;
 
@@ -35,6 +36,11 @@ Route::post('/join-as-seller/validate-step', [SellerRegistrationController::clas
 Route::post('/join-as-seller/reset', [SellerRegistrationController::class, 'resetDraft'])->name('seller.join.reset');
 Route::post('/join-as-seller', [SellerRegistrationController::class, 'store'])->name('seller.join.store');
 Route::get('/join-as-seller/success/{applicationNumber}', [SellerRegistrationController::class, 'success'])->name('seller.join.success');
+Route::get('/seller/login', [SellerAuthController::class, 'create'])->name('seller.login');
+Route::post('/seller/login', [SellerAuthController::class, 'store'])->name('seller.login.store');
+Route::post('/seller/logout', [SellerAuthController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('seller.logout');
 
 // Admin Portal Routes
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -71,5 +77,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
 // Vendor Portal Routes
 Route::prefix('vendor')->name('vendor.')->group(function () {
-    Route::view('/', 'vendor.dashboard')->name('dashboard');
+    Route::view('/', 'vendor.dashboard')
+        ->middleware(['auth', 'approved-seller'])
+        ->name('dashboard');
 });

@@ -45,6 +45,11 @@
             </div>
         </div>
 
+        <p class="mb-3 text-end small">
+            Already an approved seller?
+            <a href="{{ route('seller.login') }}" class="fw-semibold text-decoration-none">Sign in to your store</a>
+        </p>
+
         @if (session('status'))
             <div class="alert alert-info alert-dismissible fade show rounded-3 mb-4" role="alert">
                 <i class="bi bi-info-circle me-2"></i>{{ session('status') }}

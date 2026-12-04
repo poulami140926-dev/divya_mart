@@ -18,8 +18,12 @@
       <span id="notificationCount" class="absolute right-1 top-1 h-2 w-2 rounded-full bg-orange-500"></span>
     </button>
     <div class="flex items-center gap-2 border-l border-slate-200 pl-3 sm:pl-4">
-      <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#17243d] text-xs font-semibold text-white">R</span>
-      <span class="hidden text-sm font-medium text-slate-700 sm:block">Rahul</span>
+      <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#17243d] text-xs font-semibold text-white">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
+      <span class="hidden text-sm font-medium text-slate-700 sm:block">{{ auth()->user()->name }}</span>
     </div>
+    <form method="POST" action="{{ route('seller.logout') }}">
+      @csrf
+      <button type="submit" class="rounded-md border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-600 transition hover:border-orange-300 hover:text-orange-700">Sign out</button>
+    </form>
   </div>
 </header>

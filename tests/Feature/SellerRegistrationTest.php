@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Http\Controllers\SellerRegistrationController;
 use App\Models\Category;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class SellerRegistrationTest extends TestCase
@@ -71,5 +73,9 @@ class SellerRegistrationTest extends TestCase
             'shop_slug' => 'kitchen-store',
             'primary_category' => 'Kitchen & Home',
         ]);
+
+        $user = User::where('email', 'test-seller@example.com')->firstOrFail();
+        $this->assertTrue(Hash::check('SecurePassword123', $user->password));
+        $this->assertNotSame('SecurePassword123', $user->password);
     }
 }

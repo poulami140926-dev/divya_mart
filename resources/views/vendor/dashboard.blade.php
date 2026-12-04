@@ -7,7 +7,7 @@
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div>
       <h1 class="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Vendor dashboard</h1>
-      <p class="mt-1 text-sm text-slate-500">Good morning, Rahul. Here’s your store at a glance.</p>
+      <p class="mt-1 text-sm text-slate-500">Welcome, {{ auth()->user()->name }}. Here’s your store at a glance.</p>
     </div>
     <div class="flex flex-wrap items-center gap-2">
       <label class="flex h-9 items-center rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-700 focus-within:border-orange-400">
