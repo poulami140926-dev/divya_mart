@@ -292,22 +292,6 @@
                                     </div>
 
                                     <div class="col-md-6">
-                                        <label class="seller-label" for="shop_slug">Store URL Handle <span>*</span></label>
-                                        <div class="seller-slug-box @error('shop_slug') is-invalid @enderror">
-                                            <span class="seller-slug-prefix">divyamart.com/store/</span>
-                                            <input
-                                                type="text"
-                                                id="shop_slug"
-                                                name="shop_slug"
-                                                value="{{ $val('shop_slug') }}"
-                                                placeholder="shree-ganesh-electronics"
-                                                required
-                                            />
-                                        </div>
-                                        <div class="seller-field-error" data-error-for="shop_slug">@error('shop_slug'){{ $message }}@enderror</div>
-                                    </div>
-
-                                    <div class="col-md-6">
                                         <label class="seller-label" for="business_type">Business Type <span>*</span></label>
                                         <select
                                             id="business_type"
@@ -333,7 +317,7 @@
                                         >
                                             <option value="">Select primary category</option>
                                             @foreach ($primaryCategories as $category)
-                                                <option value="{{ $category }}" @selected($val('primary_category') === $category)>{{ $category }}</option>
+                                                <option value="{{ $category->name }}" @selected($val('primary_category') === $category->name)>{{ $category->name }}</option>
                                             @endforeach
                                         </select>
                                         <div class="seller-field-error" data-error-for="primary_category">@error('primary_category'){{ $message }}@enderror</div>
@@ -497,7 +481,7 @@
                                     </div>
 
                                     <div class="col-md-6">
-                                        <label class="seller-label" for="gstin">GSTIN (Optional for Exempt Sellers)</label>
+                                        <label class="seller-label" for="gstin">Establishment No.</label>
                                         <div class="seller-input-group">
                                             <i class="bi bi-receipt seller-input-icon"></i>
                                             <input
@@ -507,6 +491,7 @@
                                                 class="seller-control text-uppercase @error('gstin') is-invalid @enderror"
                                                 value="{{ $val('gstin') }}"
                                                 placeholder="27ABCDE1234F1Z5"
+                                                required
                                                 maxlength="15"
                                             />
                                         </div>
@@ -652,8 +637,6 @@
                                             <dl>
                                                 <dt>Shop Name</dt>
                                                 <dd id="review_shop_name">—</dd>
-                                                <dt>Store Handle</dt>
-                                                <dd id="review_shop_slug">—</dd>
                                                 <dt>Category</dt>
                                                 <dd id="review_primary_category">—</dd>
                                             </dl>
@@ -772,24 +755,12 @@ document.addEventListener("DOMContentLoaded", function () {
     const totalSteps = 4;
     let currentStep = {{ $initialStep }};
     let maxReachedStep = Math.max(currentStep, {{ $savedStep }});
-    let slugManuallyEdited = {{ $val('shop_slug') !== '' ? 'true' : 'false' }};
 
     const csrfToken = form.querySelector('input[name="_token"]').value;
     const validateUrl = @json(route('seller.join.validate-step'));
     const progressFill = document.getElementById("sellerProgressFill");
     const globalAlert = document.getElementById("sellerGlobalAlert");
     const submitBtn = document.getElementById("sellerSubmitBtn");
-
-    function slugify(text) {
-        return text
-            .toString()
-            .toLowerCase()
-            .trim()
-            .replace(/[^a-z0-9\s-]/g, "")
-            .replace(/\s+/g, "-")
-            .replace(/-+/g, "-")
-            .replace(/^-|-$/g, "");
-    }
 
     function clearErrors(scopeElement) {
         globalAlert.classList.add("d-none");
@@ -811,11 +782,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const msg = Array.isArray(messages) ? messages[0] : String(messages);
 
             if (input) {
-                if (field === "shop_slug") {
-                    input.closest(".seller-slug-box")?.classList.add("is-invalid");
-                } else {
-                    input.classList.add("is-invalid");
-                }
+                input.classList.add("is-invalid");
                 if (!firstField) firstField = input;
             }
             if (errBox) {
@@ -840,8 +807,6 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("review_phone").textContent = getVal("phone");
 
         document.getElementById("review_shop_name").textContent = getVal("shop_name");
-        const slugVal = getVal("shop_slug", "");
-        document.getElementById("review_shop_slug").textContent = slugVal ? "divyamart.com/store/" + slugVal : "—";
         document.getElementById("review_primary_category").textContent = getVal("primary_category");
 
         const city = getVal("city", "");
@@ -987,20 +952,6 @@ document.addEventListener("DOMContentLoaded", function () {
             icon.classList.toggle("bi-eye-slash", isPw);
         });
     });
-
-    // Auto slug from shop name
-    const shopNameInput = document.getElementById("shop_name");
-    const shopSlugInput = document.getElementById("shop_slug");
-    if (shopNameInput && shopSlugInput) {
-        shopNameInput.addEventListener("input", function () {
-            if (!slugManuallyEdited) {
-                shopSlugInput.value = slugify(shopNameInput.value);
-            }
-        });
-        shopSlugInput.addEventListener("input", function () {
-            slugManuallyEdited = shopSlugInput.value.trim() !== "";
-        });
-    }
 
     // Shop description counter
     const descInput = document.getElementById("shop_description");

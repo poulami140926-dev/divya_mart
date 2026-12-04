@@ -16,6 +16,13 @@
     </a>
   </div>
 
+  @if (session('status'))
+    <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('status') }}</div>
+  @endif
+  @if ($errors->any())
+    <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $errors->first() }}</div>
+  @endif
+
   <section class="grid grid-cols-1 gap-4 sm:grid-cols-3" aria-label="Seller application summary">
     <article class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
       <div class="flex items-center justify-between">
@@ -78,7 +85,7 @@
 
     @if ($applications->isNotEmpty())
       <div class="overflow-x-auto">
-        <table class="w-full min-w-[850px] text-left text-sm">
+        <table class="w-full min-w-[1020px] text-left text-sm">
           <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
             <tr>
               <th scope="col" class="px-5 py-3.5">Seller / Application</th>
@@ -124,10 +131,30 @@
                   </span>
                 </td>
                 <td class="px-5 py-4 text-right">
-                  <a href="{{ route('admin.seller-applications.show', $application) }}" aria-label="View application for {{ $application->full_name }}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:ring-offset-2">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
-                    View
-                  </a>
+                  <div class="flex flex-wrap items-center justify-end gap-2">
+                    <a href="{{ route('admin.seller-applications.show', $application) }}" aria-label="View application for {{ $application->full_name }}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:ring-offset-2">
+                      View
+                    </a>
+                    @if (in_array($application->status, ['pending', 'under_review'], true))
+                      @if ($commissionRates->has($application->primary_category))
+                        <button
+                          type="button"
+                          data-approve-seller
+                          data-approve-url="{{ route('admin.seller-applications.approve', $application) }}"
+                          data-shop-name="{{ $application->shop_name }}"
+                          data-category="{{ $application->primary_category }}"
+                          data-default-commission="{{ number_format($commissionRates->get($application->primary_category), 2, '.', '') }}"
+                          class="inline-flex items-center rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+                        >Approve</button>
+                      @else
+                        <span class="text-xs text-amber-700" title="The category must exist before this seller can be approved">Category rate unavailable</span>
+                      @endif
+                      <form method="POST" action="{{ route('admin.seller-applications.reject', $application) }}" onsubmit="return confirm('Reject this seller application?')">
+                        @csrf
+                        <button type="submit" class="inline-flex items-center rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:ring-offset-2">Reject</button>
+                      </form>
+                    @endif
+                  </div>
                 </td>
               </tr>
             @endforeach
@@ -154,5 +181,53 @@
       </div>
     @endif
   </section>
+
+  <dialog id="approveSellerDialog" class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/50">
+    <form id="approveSellerForm" method="POST" class="space-y-5 p-5 sm:p-6">
+      @csrf
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700">Approve seller</p>
+        <h2 class="mt-1 text-xl font-bold">Confirm commission rate</h2>
+        <p class="mt-2 text-sm text-slate-600">The selected category's current commission is prefilled. Adjust it for this seller if needed.</p>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-4">
+        <p id="approvalShopName" class="font-semibold text-slate-900"></p>
+        <p class="mt-1 text-sm text-slate-600">Primary category: <span id="approvalCategory" class="font-medium text-slate-800"></span></p>
+      </div>
+      <div>
+        <label for="approvalCommission" class="mb-1.5 block text-sm font-medium text-slate-700">Commission (%)</label>
+        <input id="approvalCommission" name="commission_percentage" type="number" min="0" max="100" step="0.01" required class="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="cancelSellerApproval" type="button" class="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Cancel</button>
+        <button type="submit" class="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700">Approve seller</button>
+      </div>
+    </form>
+  </dialog>
 </main>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const dialog = document.getElementById('approveSellerDialog');
+  const form = document.getElementById('approveSellerForm');
+  const commissionInput = document.getElementById('approvalCommission');
+
+  document.querySelectorAll('[data-approve-seller]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      form.action = button.dataset.approveUrl;
+      document.getElementById('approvalShopName').textContent = button.dataset.shopName;
+      document.getElementById('approvalCategory').textContent = button.dataset.category;
+      commissionInput.value = button.dataset.defaultCommission;
+      dialog.showModal();
+      commissionInput.focus();
+    });
+  });
+
+  document.getElementById('cancelSellerApproval').addEventListener('click', function () {
+    dialog.close();
+  });
+});
+</script>
+@endpush

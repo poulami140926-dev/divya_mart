@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Seller;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -47,6 +48,52 @@ class AdminSellerApplicationsTest extends TestCase
             ->assertSeeText('Bank & payout details');
     }
 
+    public function test_admin_can_approve_a_seller_with_an_adjusted_category_commission(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $category = Category::create([
+            'name' => 'Home',
+            'commission_percentage' => '7.50',
+        ]);
+        $seller = Seller::create($this->sellerApplication([
+            'primary_category' => $category->name,
+        ]));
+
+        $this->actingAs($admin)
+            ->get(route('admin.seller-applications'))
+            ->assertOk()
+            ->assertSee('data-default-commission="7.50"', false)
+            ->assertSee('data-category="Home"', false);
+
+        $this->post(route('admin.seller-applications.approve', $seller), [
+            'commission_percentage' => '9.25',
+        ])->assertRedirect(route('admin.seller-applications'))
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('sellers', [
+            'id' => $seller->id,
+            'status' => 'approved',
+            'commission_percentage' => '9.25',
+        ]);
+    }
+
+    public function test_admin_can_reject_a_pending_seller_application(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $seller = Seller::create($this->sellerApplication());
+
+        $this->actingAs($admin)
+            ->post(route('admin.seller-applications.reject', $seller))
+            ->assertRedirect(route('admin.seller-applications'))
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('sellers', [
+            'id' => $seller->id,
+            'status' => 'rejected',
+            'commission_percentage' => null,
+        ]);
+    }
+
     public function test_admin_can_filter_seller_applications_by_search_and_status(): void
     {
         $admin = User::factory()->create(['is_admin' => true]);
@@ -86,6 +133,13 @@ class AdminSellerApplicationsTest extends TestCase
         $seller = Seller::create($this->sellerApplication());
 
         $this->get(route('admin.seller-applications.show', $seller))
+            ->assertForbidden();
+
+        $this->post(route('admin.seller-applications.approve', $seller), [
+            'commission_percentage' => '5.00',
+        ])->assertForbidden();
+
+        $this->post(route('admin.seller-applications.reject', $seller))
             ->assertForbidden();
     }
 

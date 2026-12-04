@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Seller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -24,15 +25,6 @@ class SellerRegistrationController extends Controller
         'Private Limited / LLP',
         'Retail Store',
         'Manufacturer / Brand',
-    ];
-
-    public const PRIMARY_CATEGORIES = [
-        'Smart Electronics',
-        'EV Accessories',
-        'Home Appliances',
-        'Puja Electronics & Samagri',
-        'Sound & Lighting',
-        'Computer & Mobile Gadgets',
     ];
 
     public const INDIAN_STATES = [
@@ -76,7 +68,10 @@ class SellerRegistrationController extends Controller
 
         return view('seller.join', [
             'businessTypes' => self::BUSINESS_TYPES,
-            'primaryCategories' => self::PRIMARY_CATEGORIES,
+            'primaryCategories' => Category::query()
+                ->whereNull('parent_id')
+                ->orderBy('name')
+                ->get(),
             'indianStates' => self::INDIAN_STATES,
             'draft' => $onboarding['data'] ?? [],
             'savedStep' => (int) ($onboarding['step'] ?? 1),
@@ -195,7 +190,7 @@ class SellerRegistrationController extends Controller
                 'phone' => $data['phone'],
                 'alternate_phone' => $data['alternate_phone'] ?? null,
                 'shop_name' => $data['shop_name'],
-                'shop_slug' => $data['shop_slug'],
+                'shop_slug' => $this->generateUniqueShopSlug($data['shop_name']),
                 'business_type' => $data['business_type'],
                 'primary_category' => $data['primary_category'],
                 'shop_description' => $data['shop_description'] ?? null,
@@ -205,7 +200,7 @@ class SellerRegistrationController extends Controller
                 'city' => $data['city'],
                 'state' => $data['state'],
                 'pincode' => $data['pincode'],
-                'gstin' => $data['gstin'] ?: null,
+                'gstin' => ($data['gstin'] ?? null) ?: null,
                 'pan_number' => $data['pan_number'],
                 'bank_account_name' => $data['bank_account_name'],
                 'bank_name' => $data['bank_name'],
@@ -255,12 +250,6 @@ class SellerRegistrationController extends Controller
             $normalized['email'] = strtolower(trim((string) $request->input('email')));
         }
 
-        if ($request->filled('shop_slug')) {
-            $normalized['shop_slug'] = Str::slug((string) $request->input('shop_slug'));
-        } elseif ($request->filled('shop_name')) {
-            $normalized['shop_slug'] = Str::slug((string) $request->input('shop_name'));
-        }
-
         foreach (['gstin', 'pan_number', 'ifsc_code'] as $upperField) {
             if ($request->filled($upperField)) {
                 $normalized[$upperField] = strtoupper(trim((string) $request->input($upperField)));
@@ -284,9 +273,14 @@ class SellerRegistrationController extends Controller
             ],
             2 => [
                 'shop_name' => ['required', 'string', 'min:2', 'max:120'],
-                'shop_slug' => ['required', 'string', 'min:3', 'max:120', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', 'unique:sellers,shop_slug'],
                 'business_type' => ['required', 'string', Rule::in(self::BUSINESS_TYPES)],
-                'primary_category' => ['required', 'string', Rule::in(self::PRIMARY_CATEGORIES)],
+                'primary_category' => [
+                    'required',
+                    'string',
+                    Rule::exists('categories', 'name')
+                        ->whereNull('parent_id')
+                        ->whereNull('deleted_at'),
+                ],
                 'shop_description' => ['nullable', 'string', 'max:500'],
                 'shop_logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             ],
@@ -315,8 +309,6 @@ class SellerRegistrationController extends Controller
         return [
             'phone.regex' => 'Enter a valid 10-digit Indian mobile number starting with 6-9.',
             'alternate_phone.regex' => 'Enter a valid 10-digit Indian mobile number starting with 6-9.',
-            'shop_slug.regex' => 'Store URL slug may only contain lowercase letters, numbers, and hyphens.',
-            'shop_slug.unique' => 'This store URL slug is already taken. Please choose another.',
             'pincode.regex' => 'Enter a valid 6-digit Indian pincode.',
             'gstin.regex' => 'Enter a valid 15-character GSTIN (e.g. 27ABCDE1234F1Z5).',
             'pan_number.regex' => 'Enter a valid 10-character PAN (e.g. ABCDE1234F).',
@@ -347,5 +339,24 @@ class SellerRegistrationController extends Controller
         } while (Seller::where('application_number', $code)->exists());
 
         return $code;
+    }
+
+    private function generateUniqueShopSlug(string $shopName): string
+    {
+        $base = substr(Str::slug($shopName), 0, 120);
+        if ($base === '') {
+            $base = 'store';
+        }
+
+        $slug = $base;
+        $suffix = 1;
+
+        while (Seller::where('shop_slug', $slug)->exists()) {
+            $suffix++;
+            $suffixText = '-'.$suffix;
+            $slug = substr($base, 0, 120 - strlen($suffixText)).$suffixText;
+        }
+
+        return $slug;
     }
 }

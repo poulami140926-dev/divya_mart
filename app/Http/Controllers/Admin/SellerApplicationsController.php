@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Seller;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class SellerApplicationsController extends Controller
@@ -44,6 +47,14 @@ class SellerApplicationsController extends Controller
             ->groupBy('status')
             ->pluck('aggregate', 'status');
 
+        $commissionRates = Category::withTrashed()
+            ->whereNull('parent_id')
+            ->whereIn('name', $applications->getCollection()->pluck('primary_category')->unique())
+            ->get()
+            ->mapWithKeys(fn (Category $category): array => [
+                $category->name => $category->effectiveCommissionPercentage(),
+            ]);
+
         return view('admin.seller-applications', [
             'applications' => $applications,
             'search' => $filters['search'] ?? '',
@@ -51,6 +62,51 @@ class SellerApplicationsController extends Controller
             'totalCount' => $statusCounts->sum(),
             'pendingCount' => $statusCounts->get('pending', 0),
             'approvedCount' => $statusCounts->get('approved', 0),
+            'commissionRates' => $commissionRates,
         ]);
+    }
+
+    public function approve(Request $request, Seller $seller): RedirectResponse
+    {
+        abort_unless(in_array($seller->status, ['pending', 'under_review'], true), 409);
+
+        $categoryExists = Category::withTrashed()
+            ->whereNull('parent_id')
+            ->where('name', $seller->primary_category)
+            ->exists();
+
+        if (!$categoryExists) {
+            return redirect()
+                ->route('admin.seller-applications')
+                ->withErrors([
+                    'category' => 'The selected category no longer exists. Update the seller category before approving.',
+                ]);
+        }
+
+        $data = $request->validate([
+            'commission_percentage' => ['required', 'numeric', 'between:0,100'],
+        ]);
+
+        DB::transaction(function () use ($seller, $data): void {
+            $seller->update([
+                'status' => 'approved',
+                'commission_percentage' => $data['commission_percentage'],
+            ]);
+        });
+
+        return redirect()
+            ->route('admin.seller-applications')
+            ->with('status', $seller->shop_name.' approved with a '.$data['commission_percentage'].'% commission.');
+    }
+
+    public function reject(Seller $seller): RedirectResponse
+    {
+        abort_unless(in_array($seller->status, ['pending', 'under_review'], true), 409);
+
+        $seller->update(['status' => 'rejected']);
+
+        return redirect()
+            ->route('admin.seller-applications')
+            ->with('status', $seller->shop_name.' application rejected.');
     }
 }

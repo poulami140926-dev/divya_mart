@@ -9,6 +9,10 @@
   $isSubcategory = $isEditing ? (bool) $category->parent_id : $createType === 'subcategory';
   $parentSelection = old('parent_id', $selectedParentId);
   $hasChildren = $isEditing && $category->children()->withTrashed()->exists();
+  $selectedParentCategory = $isSubcategory
+    ? $parentCategories->firstWhere('id', (int) $parentSelection)
+    : null;
+  $parentCommissionDefault = $selectedParentCategory?->commission_percentage;
 @endphp
 
 <main class="mx-auto max-w-3xl space-y-5 p-4 pb-24 sm:p-6 sm:pb-24">
@@ -53,7 +57,7 @@
         <select id="parent_id" name="parent_id" @required(!$isEditing && $isSubcategory) class="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-500/10">
           <option value="">None — top-level category</option>
           @foreach ($parentCategories as $parentCategory)
-            <option value="{{ $parentCategory->id }}" @selected((string) $parentCategory->id === (string) $parentSelection)>{{ $parentCategory->name }}</option>
+            <option value="{{ $parentCategory->id }}" data-default-commission="{{ number_format((float) ($parentCategory->commission_percentage ?? 0), 2, '.', '') }}" @selected((string) $parentCategory->id === (string) $parentSelection)>{{ $parentCategory->name }}</option>
           @endforeach
         </select>
         <p class="mt-1 text-xs text-slate-500">Choose a parent to make this a subcategory. Leave blank for a top-level category.</p>
@@ -62,6 +66,28 @@
     @else
       <input type="hidden" name="parent_id" value="" />
       <p class="rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-600">This category has subcategories, so it remains at the top level.</p>
+    @endif
+
+    @if (!$isSubcategory)
+      <div>
+        <label for="commission_percentage" class="mb-1.5 block text-sm font-medium text-slate-700">Default commission (%)</label>
+        <input id="commission_percentage" name="commission_percentage" type="number" min="0" max="100" step="0.01" required value="{{ old('commission_percentage', $category->commission_percentage ?? '0.00') }}" class="h-10 w-full rounded-md border border-slate-300 px-3 text-sm text-slate-900 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-500/10" />
+        <p class="mt-1 text-xs text-slate-500">This rate applies to every subcategory unless you set a custom rate.</p>
+        @error('commission_percentage')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
+      </div>
+    @else
+      <div>
+        <label for="commission_percentage" class="mb-1.5 block text-sm font-medium text-slate-700">Subcategory commission override (%) <span class="font-normal text-slate-400">(optional)</span></label>
+        <input id="commission_percentage" name="commission_percentage" type="number" min="0" max="100" step="0.01" value="{{ old('commission_percentage', $category->commission_percentage) }}" placeholder="{{ $parentCommissionDefault !== null ? number_format((float) $parentCommissionDefault, 2).'%' : 'Uses parent default' }}" class="h-10 w-full rounded-md border border-slate-300 px-3 text-sm text-slate-900 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-500/10" />
+        <p id="commissionHelp" class="mt-1 text-xs text-slate-500">
+          @if ($selectedParentCategory)
+            Leave blank to inherit {{ $selectedParentCategory->name }}'s default commission ({{ number_format((float) ($parentCommissionDefault ?? 0), 2) }}%).
+          @else
+            Leave blank to use the selected parent category's default commission.
+          @endif
+        </p>
+        @error('commission_percentage')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
+      </div>
     @endif
 
     <div>
@@ -93,3 +119,26 @@
   </form>
 </main>
 @endsection
+
+@if ($isSubcategory)
+  @push('scripts')
+    <script>
+      const parentCategorySelect = document.getElementById('parent_id');
+      const commissionHelp = document.getElementById('commissionHelp');
+      const commissionInput = document.getElementById('commission_percentage');
+
+      if (parentCategorySelect && commissionHelp && commissionInput) {
+        parentCategorySelect.addEventListener('change', function () {
+          const option = parentCategorySelect.options[parentCategorySelect.selectedIndex];
+          const commission = option.dataset.defaultCommission;
+          const categoryName = option.textContent.trim();
+
+          commissionInput.placeholder = commission ? `${commission}%` : 'Uses parent default';
+          commissionHelp.textContent = commission
+            ? `Leave blank to inherit ${categoryName}'s default commission (${commission}%).`
+            : "Leave blank to use the selected parent category's default commission.";
+        });
+      }
+    </script>
+  @endpush
+@endif

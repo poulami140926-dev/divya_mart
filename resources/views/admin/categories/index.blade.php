@@ -82,7 +82,7 @@
 
     @if ($categories->isNotEmpty())
       <div class="overflow-x-auto">
-        <table class="w-full min-w-[720px] text-left text-sm">
+        <table class="w-full min-w-[820px] text-left text-sm">
           <caption class="sr-only">{{ $trashed ? 'Recently deleted categories' : 'Active categories and subcategories' }}</caption>
           <thead class="bg-slate-50 text-xs font-semibold text-slate-500">
             <tr>
@@ -90,6 +90,7 @@
               <th scope="col" class="px-4 py-3 sm:px-5">Name</th>
               <th scope="col" class="px-4 py-3 sm:px-5">Type</th>
               <th scope="col" class="px-4 py-3 sm:px-5">Parent category</th>
+              <th scope="col" class="px-4 py-3 sm:px-5">Commission</th>
               <th scope="col" class="px-4 py-3 sm:px-5">{{ $trashed ? 'Deleted' : 'Created' }}</th>
               <th scope="col" class="px-4 py-3 text-right sm:px-5">Actions</th>
             </tr>
@@ -114,6 +115,14 @@
                 </td>
                 <td class="px-4 py-3.5 text-slate-600 sm:px-5">{{ $category->parent_id ? 'Subcategory' : 'Category' }}</td>
                 <td class="px-4 py-3.5 text-slate-600 sm:px-5">{{ $category->parent?->name ?? '—' }}</td>
+                <td class="px-4 py-3.5 text-slate-600 sm:px-5">
+                  <span class="font-medium text-slate-900">{{ number_format($category->effectiveCommissionPercentage(), 2) }}%</span>
+                  @if ($category->parent_id)
+                    <span class="mt-0.5 block text-xs text-slate-500">{{ $category->commission_percentage === null ? 'Inherited' : 'Custom rate' }}</span>
+                  @else
+                    <span class="mt-0.5 block text-xs text-slate-500">Default for subcategories</span>
+                  @endif
+                </td>
                 <td class="whitespace-nowrap px-4 py-3.5 text-slate-500 sm:px-5">{{ ($trashed ? $category->deleted_at : $category->created_at)?->format('M j, Y') ?? '—' }}</td>
                 <td class="px-4 py-3.5 sm:px-5">
                   <div class="flex justify-end gap-2">

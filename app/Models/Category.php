@@ -16,7 +16,15 @@ class Category extends Model
         'name',
         'description',
         'image_path',
+        'commission_percentage',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'commission_percentage' => 'decimal:2',
+        ];
+    }
 
     public function parent(): BelongsTo
     {
@@ -26,5 +34,10 @@ class Category extends Model
     public function children(): HasMany
     {
         return $this->hasMany(self::class, 'parent_id');
+    }
+
+    public function effectiveCommissionPercentage(): float
+    {
+        return (float) ($this->commission_percentage ?? $this->parent?->commission_percentage ?? 0);
     }
 }

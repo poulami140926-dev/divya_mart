@@ -88,6 +88,9 @@ class CategoryController extends Controller
 
         if ($request->input('type') === 'category') {
             $request->merge(['parent_id' => null]);
+            if (!$request->has('commission_percentage')) {
+                $request->merge(['commission_percentage' => 0]);
+            }
         }
 
         $data = $request->validate($this->rules($request));
@@ -200,6 +203,9 @@ class CategoryController extends Controller
         return [
             'name' => ['required', 'string', 'max:120', $nameRule],
             'description' => ['nullable', 'string', 'max:2000'],
+            'commission_percentage' => $parentId === null
+                ? ['sometimes', 'required', 'numeric', 'between:0,100']
+                : ['nullable', 'numeric', 'between:0,100'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'remove_image' => ['nullable', 'boolean'],
             'parent_id' => [

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CommissionController;
 use App\Http\Controllers\Admin\HomeBannerController;
 use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\SellerApplicationsController;
@@ -45,6 +46,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware(['auth', 'admin'])->get('/seller-applications', [SellerApplicationsController::class, 'index'])->name('seller-applications');
     Route::middleware(['auth', 'admin'])->get('/seller-applications/{seller}', [SellerApplicationsController::class, 'show'])->name('seller-applications.show');
     Route::middleware(['auth', 'admin'])->group(function () {
+        Route::post('/seller-applications/{seller}/approve', [SellerApplicationsController::class, 'approve'])->name('seller-applications.approve');
+        Route::post('/seller-applications/{seller}/reject', [SellerApplicationsController::class, 'reject'])->name('seller-applications.reject');
+
+        Route::get('/commissions', [CommissionController::class, 'index'])->name('commissions.index');
+        Route::put('/commissions/{category}', [CommissionController::class, 'update'])->name('commissions.update');
+
         Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
         Route::get('/categories/create', [CategoryController::class, 'create'])->name('categories.create');
         Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');

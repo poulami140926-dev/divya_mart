@@ -21,6 +21,7 @@ class Seller extends Model
         'shop_slug',
         'business_type',
         'primary_category',
+        'commission_percentage',
         'shop_description',
         'shop_logo',
         'address_line_1',
@@ -41,6 +42,7 @@ class Seller extends Model
     protected function casts(): array
     {
         return [
+            'commission_percentage' => 'decimal:2',
             'submitted_at' => 'datetime',
         ];
     }
