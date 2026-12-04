@@ -8,15 +8,15 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   @stack('styles')
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 antialiased [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+<body class="min-h-screen overflow-x-hidden bg-[#f5f6f8] text-slate-900 antialiased">
   <div class="min-h-screen">
     <!-- Mobile backdrop -->
-    <div id="sidebarBackdrop" class="fixed inset-0 z-40 hidden bg-slate-950/40 lg:hidden"></div>
+    <div id="sidebarBackdrop" class="fixed inset-0 z-40 hidden bg-slate-950/45 lg:hidden"></div>
 
     @include('admin.partials.sidebar')
 
     <!-- Main area -->
-    <div class="min-h-screen lg:pl-64">
+    <div id="mainContent" class="min-h-screen lg:pl-64">
       @include('admin.partials.header')
 
       @yield('content')
