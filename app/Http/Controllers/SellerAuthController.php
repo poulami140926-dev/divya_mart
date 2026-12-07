@@ -12,11 +12,7 @@ class SellerAuthController extends Controller
 {
     public function create(Request $request): View|RedirectResponse
     {
-        if ($request->user()?->is_admin) {
-            return redirect()->route('admin.dashboard');
-        }
-
-        if ($request->user()?->seller?->status === 'approved') {
+        if ($request->user('seller')?->seller?->status === 'approved') {
             return redirect()->route('vendor.dashboard');
         }
 
@@ -41,17 +37,16 @@ class SellerAuthController extends Controller
             );
         }
 
-        if (!Auth::attempt($credentials, $request->boolean('remember'))) {
+        $guard = Auth::guard('seller');
+        if (! $guard->attempt($credentials, $request->boolean('remember'))) {
             RateLimiter::hit($throttleKey, 60);
 
             return $this->loginFailure($request, 'These credentials do not match an approved seller account.');
         }
 
-        $user = $request->user();
+        $user = $request->user('seller');
         if ($user->is_admin || $user->seller?->status !== 'approved') {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+            $guard->logout();
             RateLimiter::hit($throttleKey, 60);
 
             return $this->loginFailure($request, 'These credentials do not match an approved seller account.');
@@ -65,8 +60,7 @@ class SellerAuthController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
-        Auth::logout();
-        $request->session()->invalidate();
+        Auth::guard('seller')->logout();
         $request->session()->regenerateToken();
 
         return redirect()->route('seller.login');

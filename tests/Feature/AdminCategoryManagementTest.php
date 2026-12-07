@@ -17,7 +17,7 @@ class AdminCategoryManagementTest extends TestCase
     {
         Storage::fake('public');
         $admin = User::factory()->create(['is_admin' => true]);
-        $this->actingAs($admin);
+        $this->actingAs($admin, 'admin');
 
         $this->post(route('admin.categories.store'), [
             'type' => 'category',
@@ -87,7 +87,7 @@ class AdminCategoryManagementTest extends TestCase
         $category = Category::create(['name' => 'Home']);
         $subcategory = $category->children()->create(['name' => 'Lighting']);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->delete(route('admin.categories.destroy', $category))
             ->assertRedirect(route('admin.categories.index'));
 
@@ -113,7 +113,7 @@ class AdminCategoryManagementTest extends TestCase
             ->assertRedirect(route('admin.login'));
 
         $user = User::factory()->create(['is_admin' => false]);
-        $this->actingAs($user)
+        $this->actingAs($user, 'admin')
             ->get(route('admin.categories.index'))
             ->assertForbidden();
 
@@ -121,7 +121,7 @@ class AdminCategoryManagementTest extends TestCase
         $parent = Category::create(['name' => 'Electronics']);
         $parent->children()->create(['name' => 'Audio']);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get(route('admin.categories.index'))
             ->assertOk()
             ->assertSeeText('Categories')
@@ -141,7 +141,7 @@ class AdminCategoryManagementTest extends TestCase
         $home = Category::create(['name' => 'Home']);
         $home->children()->create(['name' => 'Furniture']);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get(route('admin.categories.index', ['type' => 'category']))
             ->assertOk()
             ->assertSeeText('Electronics')

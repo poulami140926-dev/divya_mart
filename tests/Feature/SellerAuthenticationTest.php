@@ -21,7 +21,7 @@ class SellerAuthenticationTest extends TestCase
             'password' => 'seller-password',
         ])->assertRedirect(route('vendor.dashboard'));
 
-        $this->assertAuthenticatedAs($user);
+        $this->assertAuthenticatedAs($user, 'seller');
         $this->assertTrue(Hash::check('seller-password', $user->fresh()->password));
         $this->assertNotSame('seller-password', $user->fresh()->password);
 
@@ -41,9 +41,9 @@ class SellerAuthenticationTest extends TestCase
         ])->assertRedirect(route('seller.login'))
             ->assertSessionHasErrors('email');
 
-        $this->assertGuest();
+        $this->assertGuest('seller');
 
-        $this->actingAs($user)
+        $this->actingAs($user, 'seller')
             ->get(route('vendor.dashboard'))
             ->assertForbidden();
     }
@@ -63,7 +63,7 @@ class SellerAuthenticationTest extends TestCase
         ])->assertRedirect(route('seller.login'))
             ->assertSessionHasErrors('email');
 
-        $this->assertGuest();
+        $this->assertGuest('seller');
     }
 
     public function test_guests_are_redirected_to_seller_sign_in_and_sellers_can_sign_out(): void
@@ -72,11 +72,11 @@ class SellerAuthenticationTest extends TestCase
             ->assertRedirect(route('seller.login'));
 
         $user = $this->createSeller('approved');
-        $this->actingAs($user)
+        $this->actingAs($user, 'seller')
             ->post(route('seller.logout'))
             ->assertRedirect(route('seller.login'));
 
-        $this->assertGuest();
+        $this->assertGuest('seller');
     }
 
     private function createSeller(string $status): User

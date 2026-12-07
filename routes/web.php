@@ -4,22 +4,28 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CommissionController;
 use App\Http\Controllers\Admin\HomeBannerController;
+use App\Http\Controllers\Admin\ProductReviewController;
 use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\SellerApplicationsController;
+use App\Http\Controllers\Admin\SellerCategoryRequestController as AdminSellerCategoryRequestController;
 use App\Http\Controllers\CategoryBrowserController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ProductCatalogController;
 use App\Http\Controllers\SellerAuthController;
 use App\Http\Controllers\SellerRegistrationController;
+use App\Http\Controllers\VendorCategoryRequestController;
+use App\Http\Controllers\VendorDashboardController;
+use App\Http\Controllers\VendorProductController;
 use Illuminate\Support\Facades\Route;
 
 // User Storefront Routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/categories', [CategoryBrowserController::class, 'index'])->name('categories');
 Route::view('/about', 'about')->name('about');
-Route::view('/products', 'products')->name('products');
-Route::view('/ev-products', 'products')->name('products.ev');
-Route::view('/puja-samagri', 'products')->name('products.puja');
-Route::view('/product-details', 'product-details')->name('product.details');
+Route::get('/products', [ProductCatalogController::class, 'index'])->name('products');
+Route::get('/ev-products', [ProductCatalogController::class, 'index'])->name('products.ev');
+Route::get('/puja-samagri', [ProductCatalogController::class, 'index'])->name('products.puja');
+Route::get('/product-details/{slug?}', [ProductCatalogController::class, 'show'])->name('product.details');
 Route::view('/astrology', 'astrology')->name('astrology');
 Route::view('/cart', 'cart')->name('cart');
 Route::view('/checkout', 'checkout')->name('checkout');
@@ -39,19 +45,28 @@ Route::get('/join-as-seller/success/{applicationNumber}', [SellerRegistrationCon
 Route::get('/seller/login', [SellerAuthController::class, 'create'])->name('seller.login');
 Route::post('/seller/login', [SellerAuthController::class, 'store'])->name('seller.login.store');
 Route::post('/seller/logout', [SellerAuthController::class, 'destroy'])
-    ->middleware('auth')
+    ->middleware('auth:seller')
     ->name('seller.logout');
 
 // Admin Portal Routes
 Route::prefix('admin')->name('admin.')->group(function () {
-    Route::middleware('guest')->get('/login', [AuthController::class, 'create'])->name('login');
-    Route::middleware('guest')->post('/login', [AuthController::class, 'store'])->name('login.store');
-    Route::middleware('auth')->post('/logout', [AuthController::class, 'destroy'])->name('logout');
+    Route::middleware('guest:admin')->get('/login', [AuthController::class, 'create'])->name('login');
+    Route::middleware('guest:admin')->post('/login', [AuthController::class, 'store'])->name('login.store');
+    Route::middleware('auth:admin')->post('/logout', [AuthController::class, 'destroy'])->name('logout');
 
-    Route::middleware(['auth', 'admin'])->get('/', 'App\Http\Controllers\Admin\AdminDashboardController@index')->name('dashboard');
-    Route::middleware(['auth', 'admin'])->get('/seller-applications', [SellerApplicationsController::class, 'index'])->name('seller-applications');
-    Route::middleware(['auth', 'admin'])->get('/seller-applications/{seller}', [SellerApplicationsController::class, 'show'])->name('seller-applications.show');
-    Route::middleware(['auth', 'admin'])->group(function () {
+    Route::middleware(['auth:admin', 'admin'])->get('/', 'App\Http\Controllers\Admin\AdminDashboardController@index')->name('dashboard');
+    Route::middleware(['auth:admin', 'admin'])->get('/seller-applications', [SellerApplicationsController::class, 'index'])->name('seller-applications');
+    Route::middleware(['auth:admin', 'admin'])->get('/seller-applications/{seller}', [SellerApplicationsController::class, 'show'])->name('seller-applications.show');
+    Route::middleware(['auth:admin', 'admin'])->group(function () {
+        Route::get('/products', [ProductReviewController::class, 'index'])->name('products.index');
+        Route::get('/products/{product}/edit', [ProductReviewController::class, 'edit'])->name('products.edit');
+        Route::put('/products/{product}', [ProductReviewController::class, 'update'])->name('products.update');
+        Route::post('/products/{product}/reject', [ProductReviewController::class, 'reject'])->name('products.reject');
+
+        Route::get('/category-requests', [AdminSellerCategoryRequestController::class, 'index'])->name('category-requests.index');
+        Route::post('/category-requests/{categoryRequest}/approve', [AdminSellerCategoryRequestController::class, 'approve'])->name('category-requests.approve');
+        Route::post('/category-requests/{categoryRequest}/reject', [AdminSellerCategoryRequestController::class, 'reject'])->name('category-requests.reject');
+
         Route::post('/seller-applications/{seller}/approve', [SellerApplicationsController::class, 'approve'])->name('seller-applications.approve');
         Route::post('/seller-applications/{seller}/reject', [SellerApplicationsController::class, 'reject'])->name('seller-applications.reject');
 
@@ -77,7 +92,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
 // Vendor Portal Routes
 Route::prefix('vendor')->name('vendor.')->group(function () {
-    Route::view('/', 'vendor.dashboard')
-        ->middleware(['auth', 'approved-seller'])
-        ->name('dashboard');
+    Route::middleware(['auth:seller', 'approved-seller'])->group(function () {
+        Route::get('/', VendorDashboardController::class)->name('dashboard');
+        Route::get('/products', [VendorProductController::class, 'index'])->name('products.index');
+        Route::get('/products/create', [VendorProductController::class, 'create'])->name('products.create');
+        Route::post('/products', [VendorProductController::class, 'store'])->name('products.store');
+        Route::get('/category-requests', [VendorCategoryRequestController::class, 'index'])->name('category-requests.index');
+        Route::post('/category-requests', [VendorCategoryRequestController::class, 'store'])->name('category-requests.store');
+    });
 });

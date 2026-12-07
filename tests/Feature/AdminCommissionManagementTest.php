@@ -24,7 +24,7 @@ class AdminCommissionManagementTest extends TestCase
             'commission_percentage' => '2.50',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get(route('admin.commissions.index', ['category' => $category->id]))
             ->assertOk()
             ->assertSeeText('Electronics')
@@ -53,7 +53,7 @@ class AdminCommissionManagementTest extends TestCase
     {
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->post(route('admin.categories.store'), [
                 'type' => 'category',
                 'name' => 'Home',

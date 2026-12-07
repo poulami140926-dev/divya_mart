@@ -18,7 +18,7 @@ class AdminWebSettingsTest extends TestCase
     {
         Storage::fake('public');
         $admin = User::factory()->create(['is_admin' => true]);
-        $this->actingAs($admin);
+        $this->actingAs($admin, 'admin');
 
         $this->get(route('admin.web-settings.banners.index'))
             ->assertOk()
@@ -109,7 +109,7 @@ class AdminWebSettingsTest extends TestCase
             ->assertRedirect(route('admin.login'));
 
         $user = User::factory()->create(['is_admin' => false]);
-        $this->actingAs($user)
+        $this->actingAs($user, 'admin')
             ->get(route('admin.web-settings.promotions.index'))
             ->assertForbidden();
     }

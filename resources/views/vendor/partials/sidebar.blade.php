@@ -18,7 +18,21 @@
           <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Dashboard
         </a>
         <a href="#orders" data-nav class="nav-link flex items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-slate-300 hover:bg-white/5 hover:text-white"><svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h2l2.2 12.2a2 2 0 0 0 2 1.8h8.9a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Orders</span><span class="ml-auto text-xs text-slate-300">12</span></a>
-        <a href="#products" data-nav class="nav-link flex items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-slate-300 hover:bg-white/5 hover:text-white"><svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3.5 7.2 8.5 5 8.5-5M12 22V12"/></svg>Inventory</a>
+        <details class="group" {{ request()->routeIs('vendor.products.*') ? 'open' : '' }}>
+          <summary class="flex cursor-pointer list-none items-center gap-3 rounded-md border-l-2 px-3 py-2.5 transition hover:bg-white/5 hover:text-white {{ request()->routeIs('vendor.products.*') ? 'border-orange-400 bg-white/10 font-medium text-white' : 'border-transparent text-slate-300' }}">
+            <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3.5 7.2 8.5 5 8.5-5M12 22V12"/></svg>
+            <span class="flex-1">Products</span>
+            <svg class="h-4 w-4 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="ml-5 mt-1 space-y-0.5 border-l border-white/10 pl-3">
+            <a href="{{ route('vendor.products.index') }}" class="block rounded-md px-3 py-2 text-sm transition hover:bg-white/5 hover:text-white {{ request()->routeIs('vendor.products.index') ? 'bg-white/10 font-medium text-white' : 'text-slate-300' }}" @if (request()->routeIs('vendor.products.index')) aria-current="page" @endif>Product list</a>
+            <a href="{{ route('vendor.products.create') }}" class="block rounded-md px-3 py-2 text-sm transition hover:bg-white/5 hover:text-white {{ request()->routeIs('vendor.products.create') ? 'bg-white/10 font-medium text-white' : 'text-slate-300' }}" @if (request()->routeIs('vendor.products.create')) aria-current="page" @endif>Add product</a>
+          </div>
+        </details>
+        <a href="{{ route('vendor.category-requests.index') }}" class="flex items-center gap-3 rounded-md border-l-2 px-3 py-2.5 transition hover:bg-white/5 hover:text-white {{ request()->routeIs('vendor.category-requests.*') ? 'border-orange-400 bg-white/10 font-medium text-white' : 'border-transparent text-slate-300' }}" @if (request()->routeIs('vendor.category-requests.*')) aria-current="page" @endif>
+          <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8m-4-4h8"/></svg>
+          <span>Category request</span>
+        </a>
         <a href="#categories" data-nav class="nav-link flex items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-slate-300 hover:bg-white/5 hover:text-white"><svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>My Store</a>
         <a href="#customers" data-nav class="nav-link flex items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-slate-300 hover:bg-white/5 hover:text-white"><svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 7m2 2a5.5 5.5 0 0 1 3.5 5"/></svg>Customers</a>
       </div>

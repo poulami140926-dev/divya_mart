@@ -15,7 +15,7 @@ class DashboardPresentationTest extends TestCase
     {
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSeeText('Store overview')
@@ -53,7 +53,7 @@ class DashboardPresentationTest extends TestCase
             'status' => 'approved',
         ]);
 
-        $this->actingAs($user)
+        $this->actingAs($user, 'seller')
             ->get(route('vendor.dashboard'))
             ->assertOk()
             ->assertSeeText('Vendor dashboard')

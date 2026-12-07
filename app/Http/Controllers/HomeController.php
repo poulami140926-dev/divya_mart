@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\HomeBanner;
+use App\Models\Product;
 use App\Models\Promotion;
 use Illuminate\View\View;
 
@@ -15,6 +16,18 @@ class HomeController extends Controller
             'categories' => Category::query()
                 ->whereNull('parent_id')
                 ->orderBy('name')
+                ->get(),
+            'publishedProducts' => Product::published()
+                ->with('category')
+                ->latest('published_at')
+                ->limit(4)
+                ->get(),
+            'pujaProducts' => Product::published()
+                ->whereHas('category', fn ($query) => $query->where('name', 'like', '%Puja%')
+                    ->orWhereHas('parent', fn ($parentQuery) => $parentQuery->where('name', 'like', '%Puja%')))
+                ->with('category')
+                ->latest('published_at')
+                ->limit(4)
                 ->get(),
             'homeBanners' => HomeBanner::query()
                 ->where('is_active', true)

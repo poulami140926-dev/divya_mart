@@ -34,7 +34,9 @@ class AuthController extends Controller
             ]);
         }
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        $guard = Auth::guard('admin');
+
+        if (! $guard->attempt($credentials, $request->boolean('remember'))) {
             RateLimiter::hit($throttleKey, 60);
 
             throw ValidationException::withMessages([
@@ -44,10 +46,8 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        if (! $request->user()->is_admin) {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+        if (! $request->user('admin')->is_admin) {
+            $guard->logout();
 
             throw ValidationException::withMessages([
                 'email' => 'You do not have administrator access.',
@@ -61,8 +61,7 @@ class AuthController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
-        Auth::logout();
-        $request->session()->invalidate();
+        Auth::guard('admin')->logout();
         $request->session()->regenerateToken();
 
         return redirect()->route('admin.login');

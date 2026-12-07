@@ -20,7 +20,7 @@ class AdminSellerApplicationsTest extends TestCase
             'shop_name' => 'Asha Crafts',
         ]));
 
-        $response = $this->actingAs($admin)->get(route('admin.seller-applications'));
+        $response = $this->actingAs($admin, 'admin')->get(route('admin.seller-applications'));
 
         $response->assertOk()
             ->assertSeeText('Seller requests')
@@ -39,7 +39,7 @@ class AdminSellerApplicationsTest extends TestCase
             'shop_name' => 'Asha Crafts',
         ]));
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get(route('admin.seller-applications.show', $seller))
             ->assertOk()
             ->assertSeeText('Applicant information')
@@ -59,7 +59,7 @@ class AdminSellerApplicationsTest extends TestCase
             'primary_category' => $category->name,
         ]));
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get(route('admin.seller-applications'))
             ->assertOk()
             ->assertSee('data-default-commission="7.50"', false)
@@ -82,7 +82,7 @@ class AdminSellerApplicationsTest extends TestCase
         $admin = User::factory()->create(['is_admin' => true]);
         $seller = Seller::create($this->sellerApplication());
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->post(route('admin.seller-applications.reject', $seller))
             ->assertRedirect(route('admin.seller-applications'))
             ->assertSessionHas('status');
@@ -110,7 +110,7 @@ class AdminSellerApplicationsTest extends TestCase
             'status' => 'approved',
         ]));
 
-        $response = $this->actingAs($admin)->get(route('admin.seller-applications', [
+        $response = $this->actingAs($admin, 'admin')->get(route('admin.seller-applications', [
             'search' => 'Asha',
             'status' => 'pending',
         ]));
@@ -126,7 +126,7 @@ class AdminSellerApplicationsTest extends TestCase
 
         $user = User::factory()->create(['is_admin' => false]);
 
-        $this->actingAs($user)
+        $this->actingAs($user, 'admin')
             ->get(route('admin.seller-applications'))
             ->assertForbidden();
 

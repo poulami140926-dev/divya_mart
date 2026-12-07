@@ -14,9 +14,16 @@
         <span class="sr-only">Select reporting period</span>
         <select id="dateRange" class="max-w-[150px] cursor-pointer bg-transparent outline-none"><option>Last 30 Days</option><option>Last 7 Days</option><option>Last 90 Days</option><option>This Year</option></select>
       </label>
-      <a href="#products" class="inline-flex h-9 items-center rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:border-orange-400 hover:text-orange-700">Manage inventory</a>
+      <a href="{{ route('vendor.products.index') }}" class="inline-flex h-9 items-center rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:border-orange-400 hover:text-orange-700">Manage inventory</a>
+      <a href="{{ route('vendor.products.create') }}" class="inline-flex h-9 items-center gap-2 rounded-md bg-orange-600 px-3 text-sm font-semibold text-white hover:bg-orange-700">
+        <span aria-hidden="true">+</span> Add product
+      </a>
     </div>
   </div>
+
+  @if (session('status'))
+    <div role="status" class="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('status') }}</div>
+  @endif
 
   <section aria-label="Store performance" class="grid grid-cols-2 divide-x divide-y divide-slate-200 overflow-hidden rounded-md border border-slate-200 bg-white sm:grid-cols-4 sm:divide-y-0">
     <article class="px-4 py-3.5">
@@ -26,8 +33,8 @@
     </article>
     <article class="px-4 py-3.5">
       <p class="text-xs font-medium text-slate-500">Products</p>
-      <p class="mt-1 text-2xl font-semibold tracking-tight text-slate-900">86</p>
-      <p class="mt-1 text-xs text-slate-500"><span class="font-medium text-emerald-700">8% up</span> on last month</p>
+      <p class="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{{ $products->count() }}</p>
+      <p class="mt-1 text-xs text-slate-500">In your assigned category</p>
     </article>
     <article class="px-4 py-3.5">
       <p class="text-xs font-medium text-slate-500">Store visitors</p>
@@ -39,6 +46,67 @@
       <p class="mt-1 text-2xl font-semibold tracking-tight text-slate-900">₹2,48,650</p>
       <p class="mt-1 text-xs text-slate-500"><span class="font-medium text-emerald-700">16% up</span> on last month</p>
     </article>
+  </section>
+
+  <section id="products" class="overflow-hidden rounded-md border border-slate-200 bg-white" aria-labelledby="productsHeading">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3.5 sm:px-5">
+      <div>
+        <h2 id="productsHeading" class="text-sm font-semibold text-slate-900">Your products</h2>
+        <p class="mt-1 text-xs text-slate-500">Listings are restricted to {{ auth()->user()->seller->primary_category }}.</p>
+      </div>
+      <a href="{{ route('vendor.products.create') }}" class="inline-flex items-center gap-2 rounded-md border border-orange-200 bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-800 hover:bg-orange-100">
+        <span aria-hidden="true">+</span> Add product
+      </a>
+    </div>
+    @if ($products->isEmpty())
+      <div class="px-5 py-12 text-center">
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500" aria-hidden="true">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3.5 7.2 8.5 5 8.5-5M12 22V12"/></svg>
+        </div>
+        <h3 class="mt-3 text-sm font-semibold text-slate-900">Your inventory is ready for its first product</h3>
+        <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">Add a listing in your approved category to start building your store.</p>
+        <a href="{{ route('vendor.products.create') }}" class="mt-4 inline-flex items-center rounded-md bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700">Add your first product</a>
+      </div>
+    @else
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[640px] text-left text-sm">
+          <caption class="sr-only">Your products and inventory</caption>
+          <thead class="bg-slate-50 text-xs font-semibold text-slate-500">
+            <tr>
+              <th scope="col" class="px-4 py-3 sm:px-5">Product</th>
+              <th scope="col" class="px-4 py-3 sm:px-5">Category</th>
+              <th scope="col" class="px-4 py-3 sm:px-5">Price</th>
+              <th scope="col" class="px-4 py-3 sm:px-5">Available</th>
+              <th scope="col" class="px-4 py-3 sm:px-5">Status</th>
+              <th scope="col" class="px-4 py-3 sm:px-5">Added</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @foreach ($products as $product)
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-3 sm:px-5">
+                  <div class="flex items-center gap-3">
+                    @if ($product->image_path)
+                      <img src="{{ Storage::disk('public')->url($product->image_path) }}" alt="" class="h-10 w-10 rounded-md border border-slate-200 object-cover">
+                    @else
+                      <span class="flex h-10 w-10 items-center justify-center rounded-md bg-slate-100 text-slate-400" aria-hidden="true">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                      </span>
+                    @endif
+                    <span class="font-medium text-slate-900">{{ $product->name }}</span>
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-slate-600 sm:px-5">{{ $product->category->name }}</td>
+                <td class="px-4 py-3 font-medium text-slate-900 sm:px-5">₹{{ number_format((float) $product->price, 2) }}</td>
+                <td class="px-4 py-3 text-slate-600 sm:px-5">{{ number_format($product->available_stock ?? $product->stock) }}</td>
+                <td class="px-4 py-3 sm:px-5"><span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $product->status === 'approved' ? 'bg-emerald-50 text-emerald-700' : ($product->status === 'rejected' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700') }}">{{ $product->status === 'approved' ? 'Published' : ucfirst($product->status) }}</span></td>
+                <td class="whitespace-nowrap px-4 py-3 text-slate-500 sm:px-5">{{ $product->created_at->format('d M Y') }}</td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    @endif
   </section>
 
   <section class="overflow-hidden rounded-md border border-slate-200 bg-white" aria-labelledby="attentionHeading">
