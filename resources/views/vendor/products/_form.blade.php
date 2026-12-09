@@ -125,7 +125,7 @@
       <div class="sm:col-span-2">
         <label for="image" class="mb-1.5 block text-sm font-medium text-slate-700">Main image <span class="text-red-600">*</span></label>
         <input id="image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" {{ $product->image_path ? '' : 'required' }} class="block w-full rounded-md border border-slate-300 bg-white text-sm text-slate-600 file:mr-3 file:border-0 file:bg-slate-50 file:px-3 file:py-2.5 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-100">
-        @if ($product->image_path)<img src="{{ Storage::disk('public')->url($product->image_path) }}" alt="Current main product image" class="mt-3 h-24 w-24 rounded-md border border-slate-200 object-cover">@endif
+        @if ($product->image_path)<img src="{{ asset('storage/'.$product->image_path) }}" alt="Current main product image" class="mt-3 h-24 w-24 rounded-md border border-slate-200 object-cover">@endif
         @error('image')<p data-wizard-error-step="1" class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
       </div>
       <div>
@@ -135,7 +135,7 @@
         @if ($product->gallery_images)
           <div class="mt-3 flex flex-wrap gap-2">
             @foreach ($product->gallery_images as $galleryImage)
-              <img src="{{ Storage::disk('public')->url($galleryImage) }}" alt="" class="h-14 w-14 rounded border border-slate-200 object-cover">
+              <img src="{{ asset('storage/'.$galleryImage) }}" alt="" class="h-14 w-14 rounded border border-slate-200 object-cover">
             @endforeach
           </div>
         @endif
@@ -145,7 +145,7 @@
       <div>
         <label for="thumbnail" class="mb-1.5 block text-sm font-medium text-slate-700">Thumbnail</label>
         <input id="thumbnail" name="thumbnail" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="block w-full rounded-md border border-slate-300 bg-white text-sm text-slate-600 file:mr-3 file:border-0 file:bg-slate-50 file:px-3 file:py-2.5 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-100">
-        @if ($product->thumbnail_path)<img src="{{ Storage::disk('public')->url($product->thumbnail_path) }}" alt="Current product thumbnail" class="mt-3 h-16 w-16 rounded border border-slate-200 object-cover">@endif
+        @if ($product->thumbnail_path)<img src="{{ asset('storage/'.$product->thumbnail_path) }}" alt="Current product thumbnail" class="mt-3 h-16 w-16 rounded border border-slate-200 object-cover">@endif
         @error('thumbnail')<p data-wizard-error-step="1" class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
       </div>
     </div>
@@ -256,7 +256,7 @@
             <div>
               <label class="mb-1 block text-xs font-medium text-slate-600">Variant image</label>
               <input name="variants[{{ $index }}][variant_image]" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="block w-full text-xs text-slate-600">
-              @if (!empty($variant['image_path']))<img src="{{ Storage::disk('public')->url($variant['image_path']) }}" alt="Current variant image" class="mt-2 h-12 w-12 rounded border border-slate-200 object-cover">@endif
+              @if (!empty($variant['image_path']))<img src="{{ asset('storage/'.$variant['image_path']) }}" alt="Current variant image" class="mt-2 h-12 w-12 rounded border border-slate-200 object-cover">@endif
             </div>
             <div>
               <label class="mb-1 block text-xs font-medium text-slate-600">Variant status</label>
@@ -331,6 +331,8 @@
         @if ($isAdminReview)
           <button type="submit" name="decision" value="save" class="rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Save changes</button>
           <button type="submit" name="decision" value="publish" class="rounded-md bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">Save &amp; publish</button>
+        @elseif (!empty($isAdminCreate))
+          <button type="submit" class="rounded-md bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">Save product</button>
         @else
           <button type="submit" class="rounded-md bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-700">Submit for admin review</button>
         @endif

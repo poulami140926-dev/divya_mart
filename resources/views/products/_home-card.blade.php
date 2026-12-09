@@ -6,7 +6,7 @@
           <span class="discount-tag">{{ round((1 - (float) $product->price / (float) $product->mrp) * 100) }}% OFF</span>
         @endif
         <img
-          src="{{ Storage::disk('public')->url($product->thumbnail_path ?: $product->image_path) }}"
+          src="{{ asset('storage/'.($product->thumbnail_path ?: $product->image_path)) }}"
           alt="{{ $product->name }}"
           loading="lazy"
         />

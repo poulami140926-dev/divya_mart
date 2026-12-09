@@ -91,7 +91,24 @@
       </div>
     </section>
     @endif
+    <!-- PUJA PRODUCTS -->
 
+    <section class="products-section" style="background: #fffaf4">
+      <div class="container">
+        <div class="section-heading">
+          <h2>Puja <span>Accessories</span></h2>
+          <a href="{{ route('products.puja') }}" class="view-all">VIEW ALL →</a>
+        </div>
+
+        <div class="row g-3">
+          @forelse ($pujaProducts as $product)
+            @include('products._home-card', ['product' => $product])
+          @empty
+            <div class="col-12"><p class="mb-0">No published Puja products yet.</p></div>
+          @endforelse
+        </div>
+      </div>
+    </section>
     <!-- PROMOTIONAL BANNERS -->
 
     @if ($tilePromotions->isNotEmpty())
@@ -229,24 +246,7 @@
       </div>
     </section>
 
-    <!-- PUJA PRODUCTS -->
 
-    <section class="products-section" style="background: #fffaf4">
-      <div class="container">
-        <div class="section-heading">
-          <h2>Puja <span>Accessories</span></h2>
-          <a href="{{ route('products.puja') }}" class="view-all">VIEW ALL →</a>
-        </div>
-
-        <div class="row g-3">
-          @forelse ($pujaProducts as $product)
-            @include('products._home-card', ['product' => $product])
-          @empty
-            <div class="col-12"><p class="mb-0">No published Puja products yet.</p></div>
-          @endforelse
-        </div>
-      </div>
-    </section>
 
     <section class="products-section">
       <div class="container">

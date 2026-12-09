@@ -8,12 +8,12 @@
   <div class="row g-4 g-lg-5 mt-1">
     <div class="col-lg-6">
       <div class="rounded-4 border bg-white p-3">
-        <img src="{{ Storage::disk('public')->url($product->image_path) }}" alt="{{ $product->name }}" class="w-100 rounded-3 object-fit-contain" style="max-height: 540px;">
+        <img src="{{ asset('storage/'.$product->image_path) }}" alt="{{ $product->name }}" class="w-100 rounded-3 object-fit-contain" style="max-height: 540px;">
       </div>
       @if ($product->gallery_images)
         <div class="d-flex flex-wrap gap-2 mt-3">
           @foreach ($product->gallery_images as $galleryImage)
-            <img src="{{ Storage::disk('public')->url($galleryImage) }}" alt="{{ $product->name }} additional view" class="rounded-3 border object-fit-cover" style="width: 84px; height: 84px;">
+            <img src="{{ asset('storage/'.$galleryImage) }}" alt="{{ $product->name }} additional view" class="rounded-3 border object-fit-cover" style="width: 84px; height: 84px;">
           @endforeach
         </div>
       @endif
@@ -36,7 +36,7 @@
             @foreach ($product->variants->where('is_active', true) as $variant)
               <span class="d-inline-flex align-items-center gap-2 rounded-pill border bg-white px-3 py-2 text-dark">
                 @if ($variant->image_path)
-                  <img src="{{ Storage::disk('public')->url($variant->image_path) }}" alt="" class="rounded-circle object-fit-cover" style="width: 28px; height: 28px;">
+                  <img src="{{ asset('storage/'.$variant->image_path) }}" alt="" class="rounded-circle object-fit-cover" style="width: 28px; height: 28px;">
                 @endif
                 <span>{{ collect($variant->attributes)->values()->filter()->join(' · ') }}
                   @if ($variant->price) · ₹{{ number_format((float) $variant->price, 2) }}@endif

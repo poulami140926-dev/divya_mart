@@ -4,9 +4,12 @@
 
 @section('content')
 <main class="mx-auto max-w-[1600px] space-y-5 p-4 pb-24 sm:p-6 sm:pb-24">
-  <div>
-    <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Product submissions</h1>
-    <p class="mt-1 text-sm text-slate-500">Review vendor listings, edit product details, then publish approved products to the storefront.</p>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Products</h1>
+      <p class="mt-1 text-sm text-slate-500">Manage published products and review vendor submissions.</p>
+    </div>
+    <a href="{{ route('admin.products.create') }}" class="inline-flex items-center rounded-md bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-700">Add product</a>
   </div>
 
   @if (session('status'))
@@ -42,7 +45,7 @@
                 <td class="px-4 py-3 sm:px-5">
                   <div class="flex items-center gap-3">
                     @if ($product->image_path)
-                      <img src="{{ Storage::disk('public')->url($product->image_path) }}" alt="" class="h-10 w-10 rounded-md border border-slate-200 object-cover">
+                      <img src="{{ asset('storage/'.$product->image_path) }}" alt="" class="h-10 w-10 rounded-md border border-slate-200 object-cover">
                     @endif
                     <div>
                       <p class="font-semibold text-slate-900">{{ $product->name }}</p>
@@ -50,7 +53,7 @@
                     </div>
                   </div>
                 </td>
-                <td class="px-4 py-3 text-slate-600 sm:px-5">{{ $product->seller->shop_name }}</td>
+                <td class="px-4 py-3 text-slate-600 sm:px-5">{{ $product->seller?->shop_name ?? 'DivyaMart' }}</td>
                 <td class="px-4 py-3 text-slate-600 sm:px-5">{{ $product->category->name }}</td>
                 <td class="px-4 py-3 font-medium text-slate-900 sm:px-5">₹{{ number_format((float) $product->price, 2) }}</td>
                 <td class="px-4 py-3 sm:px-5">

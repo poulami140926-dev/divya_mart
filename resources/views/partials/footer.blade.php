@@ -133,7 +133,7 @@
 
               <ul class="footer-links">
                 <li>
-                  <a href="{{ route('login') }}"><i class="bi bi-chevron-right"></i> My Account</a>
+                  <a href="{{ auth()->guard('web')->check() ? route('account') : route('login') }}"><i class="bi bi-chevron-right"></i> My Account</a>
                 </li>
                 <li>
                   <a href="{{ route('track') }}"
@@ -141,22 +141,22 @@
                   >
                 </li>
                 <li>
-                  <a href="{{ route('about') }}"
+                  <a href="{{ route('shopping-guide') }}"
                     ><i class="bi bi-chevron-right"></i> Shopping Guide</a
                   >
                 </li>
                 <li>
-                  <a href="{{ route('contact') }}"
+                  <a href="{{ route('return-refund') }}"
                     ><i class="bi bi-chevron-right"></i> Return & Refund</a
                   >
                 </li>
                 <li>
-                  <a href="#"
+                  <a href="{{ route('privacy-policy') }}"
                     ><i class="bi bi-chevron-right"></i> Privacy Policy</a
                   >
                 </li>
                 <li>
-                  <a href="#"
+                  <a href="{{ route('terms-and-conditions') }}"
                     ><i class="bi bi-chevron-right"></i> Terms & Conditions</a
                   >
                 </li>

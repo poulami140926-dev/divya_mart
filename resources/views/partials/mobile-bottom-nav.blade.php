@@ -3,7 +3,7 @@
     <i class="bi bi-house-door" aria-hidden="true"></i>
     <span>Home</span>
   </a>
-  <a href="{{ route('login') }}" @if (request()->routeIs('login')) aria-current="page" @endif>
+  <a href="{{ auth()->guard('web')->check() ? route('account') : route('login') }}" @if (request()->routeIs('login', 'account')) aria-current="page" @endif>
     <i class="bi bi-person-circle" aria-hidden="true"></i>
     <span>Profile</span>
   </a>

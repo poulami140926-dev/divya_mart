@@ -15,6 +15,45 @@ class ProductReviewController extends Controller
 {
     public function __construct(private readonly ProductSubmissionService $productSubmissionService) {}
 
+    public function create(): View
+    {
+        $categories = Category::query()->orderBy('parent_id')->orderBy('name')->get();
+
+        return view('admin.products.create', [
+            'product' => new Product,
+            'seller' => null,
+            'categories' => $categories,
+            'commissionRate' => $categories->first()?->effectiveCommissionPercentage() ?? 0,
+            'action' => route('admin.products.store'),
+            'isAdminReview' => false,
+            'isAdminCreate' => true,
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $categories = Category::query()->get();
+        $data = $request->validate(
+            $this->productSubmissionService->rules($request, null, $categories->modelKeys())
+        );
+        $category = $categories->firstWhere('id', (int) $data['category_id']);
+        abort_if(! $category, 422, 'The selected category is unavailable.');
+
+        $product = $this->productSubmissionService->save(
+            $request,
+            new Product,
+            null,
+            $category,
+            $data,
+            true,
+            $request->user('admin')->id
+        );
+
+        return redirect()
+            ->route('admin.products.index')
+            ->with('status', $product->name.' has been added and published.');
+    }
+
     public function index(Request $request): View
     {
         $filters = $request->validate([
@@ -43,6 +82,7 @@ class ProductReviewController extends Controller
             'categories' => $categories,
             'action' => route('admin.products.update', $product),
             'isAdminReview' => true,
+            'isAdminCreate' => false,
         ]);
     }
 

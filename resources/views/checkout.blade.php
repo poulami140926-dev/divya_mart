@@ -293,8 +293,8 @@
 
                 <p class="checkout-terms">
                   By placing your order, you agree to our
-                  <a href="#">Terms & Conditions</a> and
-                  <a href="#">Privacy Policy</a>.
+                  <a href="{{ route('terms-and-conditions') }}">Terms & Conditions</a> and
+                  <a href="{{ route('privacy-policy') }}">Privacy Policy</a>.
                 </p>
               </div>
             </div>

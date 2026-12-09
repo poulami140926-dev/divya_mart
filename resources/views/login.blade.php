@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Create Account | DivyaMart</title>
+<title>Login | DivyaMart</title>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
@@ -24,7 +24,7 @@
     <div class="login-card">
 
         <div class="login-logo">
-            <img src="{{ asset('img/logo1.png') }}" alt="logo1" class="w-100">
+            <a href="{{ route('home') }}"><img src="{{ asset('img/logo1.png') }}" alt="DivyaMart" class="w-100"></a>
         </div>
 
         <h3>Login to Your Account</h3>
@@ -32,26 +32,32 @@
             Access your account and explore amazing products.
         </p>
 
-        <div class="login-input">
-            <i class="bi bi-envelope"></i>
-            <input type="email" placeholder="Email Address">
-        </div>
+        @if ($errors->any())
+            <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
+        @endif
 
-        <div class="login-input">
-            <i class="bi bi-lock"></i>
-            <input type="password" placeholder="Password">
-        </div>
+        <form method="POST" action="{{ route('login.store') }}">
+            @csrf
+            <div class="login-input">
+                <i class="bi bi-envelope"></i>
+                <input type="email" name="email" value="{{ old('email') }}" placeholder="Email Address" autocomplete="email" required autofocus>
+            </div>
 
-        <div class="login-options">
-            <label>
-                <input type="checkbox"> Remember me
-            </label>
-            <a href="#">Forgot Password?</a>
-        </div>
+            <div class="login-input">
+                <i class="bi bi-lock"></i>
+                <input type="password" name="password" placeholder="Password" autocomplete="current-password" required>
+            </div>
 
-        <button class="login-btn">
-            LOGIN <i class="bi bi-arrow-right"></i>
-        </button>
+            <div class="login-options">
+                <label>
+                    <input type="checkbox" name="remember" value="1"> Remember me
+                </label>
+            </div>
+
+            <button type="submit" class="login-btn">
+                LOGIN <i class="bi bi-arrow-right"></i>
+            </button>
+        </form>
 
         <div class="login-bottom">
             Don't have an account?

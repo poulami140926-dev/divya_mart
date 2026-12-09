@@ -71,7 +71,11 @@ class Product extends Model
     {
         return $query
             ->where('status', 'approved')
-            ->whereHas('seller', fn (Builder $sellerQuery) => $sellerQuery->where('status', 'approved'))
+            ->where(function (Builder $sellerQuery): void {
+                $sellerQuery
+                    ->whereNull('seller_id')
+                    ->orWhereHas('seller', fn (Builder $query) => $query->where('status', 'approved'));
+            })
             ->whereHas('category', fn (Builder $categoryQuery) => $categoryQuery->whereNull('deleted_at'))
             ->whereDoesntHave('category.parent', fn (Builder $parentQuery) => $parentQuery->whereNotNull('deleted_at'));
     }

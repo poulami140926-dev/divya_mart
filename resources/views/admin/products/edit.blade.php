@@ -8,7 +8,13 @@
     <div>
       <a href="{{ route('admin.products.index') }}" class="text-sm font-medium text-slate-500 hover:text-orange-700">← Back to submissions</a>
       <h1 class="mt-3 text-2xl font-semibold tracking-tight text-slate-900">Review product</h1>
-      <p class="mt-1 text-sm text-slate-500">Submitted by {{ $seller->shop_name }} · {{ $seller->email }}</p>
+      <p class="mt-1 text-sm text-slate-500">
+        @if ($seller)
+          Submitted by {{ $seller->shop_name }} · {{ $seller->email }}
+        @else
+          Added by DivyaMart admin
+        @endif
+      </p>
     </div>
     <span class="rounded-full px-3 py-1.5 text-xs font-semibold {{ $product->status === 'approved' ? 'bg-emerald-50 text-emerald-700' : ($product->status === 'rejected' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700') }}">{{ $product->status === 'approved' ? 'Published' : ucfirst($product->status) }}</span>
   </div>

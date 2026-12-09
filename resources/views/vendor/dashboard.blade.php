@@ -87,7 +87,7 @@
                 <td class="px-4 py-3 sm:px-5">
                   <div class="flex items-center gap-3">
                     @if ($product->image_path)
-                      <img src="{{ Storage::disk('public')->url($product->image_path) }}" alt="" class="h-10 w-10 rounded-md border border-slate-200 object-cover">
+                      <img src="{{ asset('storage/'.$product->image_path) }}" alt="" class="h-10 w-10 rounded-md border border-slate-200 object-cover">
                     @else
                       <span class="flex h-10 w-10 items-center justify-center rounded-md bg-slate-100 text-slate-400" aria-hidden="true">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>

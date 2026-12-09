@@ -37,10 +37,17 @@
 
           <div class="col-5 col-md-3">
             <div class="header-action">
-              <a href="{{ route('login') }}" class="header-account-action">
-                <i class="bi bi-person-circle"></i>
-                <small>Account</small>
-              </a>
+              @if (auth()->guard('web')->check())
+                <a href="{{ route('account') }}" class="header-account-action">
+                  <i class="bi bi-person-circle"></i>
+                  <small>{{ auth()->guard('web')->user()->name }}</small>
+                </a>
+              @else
+                <a href="{{ route('login') }}" class="header-account-action">
+                  <i class="bi bi-person-circle"></i>
+                  <small>Account</small>
+                </a>
+              @endif
 
               <a href="{{ route('wishlist') }}" aria-label="Wishlist">
                 <i class="bi bi-heart"></i>

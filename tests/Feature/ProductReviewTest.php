@@ -99,6 +99,9 @@ class ProductReviewTest extends TestCase
         $this->get(route('products'))
             ->assertOk()
             ->assertSeeText('Admin approved product');
+        $this->get('http://shop.example.test:8080/products')
+            ->assertOk()
+            ->assertSee('http://shop.example.test:8080/storage/'.$product->image_path, false);
         $this->get(route('home'))
             ->assertOk()
             ->assertSeeText('Admin approved product');
@@ -136,6 +139,49 @@ class ProductReviewTest extends TestCase
 
         $this->get(route('products'))
             ->assertDontSeeText('Pending listing');
+    }
+
+    public function test_admin_can_add_a_product_that_is_published_immediately(): void
+    {
+        Storage::fake('public');
+        $category = Category::create([
+            'name' => 'Home',
+            'commission_percentage' => 8,
+        ]);
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.products.create'))
+            ->assertOk()
+            ->assertSeeText('Step 1 of 6')
+            ->assertSeeText('Products added by admins are published when saved.')
+            ->assertSeeText('Save product');
+
+        $data = $this->productData($category, [
+            'name' => 'Admin created diya',
+            'slug' => 'admin-created-diya',
+            'sku' => 'ADMIN-DIYA-1',
+            'image' => UploadedFile::fake()->image('admin-diya.png'),
+        ]);
+
+        $this->post(route('admin.products.store'), $data)
+            ->assertRedirect(route('admin.products.index'))
+            ->assertSessionHas('status', 'Admin created diya has been added and published.');
+
+        $product = Product::where('slug', 'admin-created-diya')->firstOrFail();
+        $this->assertNull($product->seller_id);
+        $this->assertSame('approved', $product->status);
+        $this->assertSame($admin->id, $product->reviewed_by);
+        $this->assertNotNull($product->published_at);
+        $this->assertSame(8.0, (float) $product->commission_percentage);
+        Storage::disk('public')->assertExists($product->image_path);
+
+        $this->get(route('products'))
+            ->assertOk()
+            ->assertSeeText('Admin created diya');
+        $this->get(route('product.details', ['slug' => $product->slug]))
+            ->assertOk()
+            ->assertSeeText('Full product description.');
     }
 
     public function test_product_review_routes_are_restricted_to_admins(): void

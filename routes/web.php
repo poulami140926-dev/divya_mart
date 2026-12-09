@@ -13,6 +13,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductCatalogController;
 use App\Http\Controllers\SellerAuthController;
 use App\Http\Controllers\SellerRegistrationController;
+use App\Http\Controllers\UserAuthController;
 use App\Http\Controllers\VendorCategoryRequestController;
 use App\Http\Controllers\VendorDashboardController;
 use App\Http\Controllers\VendorProductController;
@@ -22,6 +23,10 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/categories', [CategoryBrowserController::class, 'index'])->name('categories');
 Route::view('/about', 'about')->name('about');
+Route::view('/shopping-guide', 'shopping-guide')->name('shopping-guide');
+Route::view('/return-refund', 'return-refund')->name('return-refund');
+Route::view('/privacy-policy', 'privacy-policy')->name('privacy-policy');
+Route::view('/terms-and-conditions', 'terms-and-conditions')->name('terms-and-conditions');
 Route::get('/products', [ProductCatalogController::class, 'index'])->name('products');
 Route::get('/ev-products', [ProductCatalogController::class, 'index'])->name('products.ev');
 Route::get('/puja-samagri', [ProductCatalogController::class, 'index'])->name('products.puja');
@@ -31,8 +36,18 @@ Route::view('/cart', 'cart')->name('cart');
 Route::view('/checkout', 'checkout')->name('checkout');
 Route::view('/wishlist', 'wishlist')->name('wishlist');
 Route::view('/contact', 'contact')->name('contact');
-Route::view('/login', 'login')->name('login');
-Route::view('/register', 'register')->name('register');
+Route::view('/account', 'account')
+    ->middleware('auth:web')
+    ->name('account');
+Route::middleware('guest:web')->group(function () {
+    Route::get('/login', [UserAuthController::class, 'createLogin'])->name('login');
+    Route::post('/login', [UserAuthController::class, 'login'])->name('login.store');
+    Route::get('/register', [UserAuthController::class, 'createRegistration'])->name('register');
+    Route::post('/register', [UserAuthController::class, 'register'])->name('register.store');
+});
+Route::post('/logout', [UserAuthController::class, 'logout'])
+    ->middleware('auth:web')
+    ->name('logout');
 Route::view('/order-success', 'order-success')->name('order.success');
 Route::view('/track-order', 'order-success')->name('track');
 
@@ -59,6 +74,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware(['auth:admin', 'admin'])->get('/seller-applications/{seller}', [SellerApplicationsController::class, 'show'])->name('seller-applications.show');
     Route::middleware(['auth:admin', 'admin'])->group(function () {
         Route::get('/products', [ProductReviewController::class, 'index'])->name('products.index');
+        Route::get('/products/create', [ProductReviewController::class, 'create'])->name('products.create');
+        Route::post('/products', [ProductReviewController::class, 'store'])->name('products.store');
         Route::get('/products/{product}/edit', [ProductReviewController::class, 'edit'])->name('products.edit');
         Route::put('/products/{product}', [ProductReviewController::class, 'update'])->name('products.update');
         Route::post('/products/{product}/reject', [ProductReviewController::class, 'reject'])->name('products.reject');

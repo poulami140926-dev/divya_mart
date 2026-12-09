@@ -89,7 +89,7 @@ class ProductSubmissionService
     public function save(
         Request $request,
         Product $product,
-        Seller $seller,
+        ?Seller $seller,
         Category $category,
         array $data,
         bool $publish = false,
@@ -107,7 +107,7 @@ class ProductSubmissionService
                 }
             }
 
-            $rate = $seller->commission_percentage ?? $category->effectiveCommissionPercentage();
+            $rate = $seller?->commission_percentage ?? $category->effectiveCommissionPercentage();
             $status = $publish ? 'approved' : ($product->exists ? $product->status : 'pending');
 
             $product->fill([
@@ -148,7 +148,11 @@ class ProductSubmissionService
             ]);
 
             if (! $product->exists) {
-                $seller->products()->save($product);
+                if ($seller) {
+                    $seller->products()->save($product);
+                } else {
+                    $product->save();
+                }
             } else {
                 $product->save();
             }

@@ -16,11 +16,6 @@
           <!-- LEFT BRAND PANEL -->
 
           <div class="register-left">
-            <a href="{{ route('home') }}" class="register-logo">
-              <span><i class="bi bi-lightning-charge-fill"></i></span>
-              Electro<em>Mart</em>
-            </a>
-
             <div class="register-left-content">
               <span class="register-welcome"> WELCOME TO DivyaMart </span>
 
@@ -73,13 +68,6 @@
 
           <div class="register-right">
             <div class="register-form-header">
-              <div class="mobile-register-logo">
-                <a href="{{ route('home') }}" class="register-logo">
-                  <span><i class="bi bi-lightning-charge-fill"></i></span>
-                  Electro<em>Mart</em>
-                </a>
-              </div>
-
               <div class="register-icon">
                 <i class="bi bi-person-plus"></i>
               </div>
@@ -89,7 +77,8 @@
               <p>Join DivyaMart and start shopping today!</p>
             </div>
 
-            <form id="registerForm" onsubmit="registerUser(event)">
+            <form id="registerForm" method="POST" action="{{ route('register.store') }}">
+              @csrf
               <div class="row g-3">
                 <!-- NAME -->
 
@@ -101,35 +90,36 @@
 
                     <input
                       type="text"
-                      name="fullName"
+                      name="name"
                       placeholder="Enter your full name"
                       autocomplete="name"
+                      value="{{ old('name') }}"
                       required
                     />
                   </div>
+                  @error('name')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                 </div>
 
-                <!-- EMAIL -->
-
-                <div class="col-md-6">
+                <div class="col-12">
                   <label>Email Address <span>*</span></label>
 
                   <div class="register-input">
                     <i class="bi bi-envelope"></i>
-
                     <input
                       type="email"
                       name="email"
-                      placeholder="Email address"
+                      placeholder="Enter your email address"
                       autocomplete="email"
+                      value="{{ old('email') }}"
                       required
                     />
                   </div>
+                  @error('email')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                 </div>
 
                 <!-- PHONE -->
 
-                <div class="col-md-6">
+                <div class="col-md-12">
                   <label>Mobile Number <span>*</span></label>
 
                   <div class="register-input">
@@ -143,9 +133,11 @@
                       pattern="[0-9]{10}"
                       maxlength="10"
                       inputmode="numeric"
+                      value="{{ old('phone') }}"
                       required
                     />
                   </div>
+                  @error('phone')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                 </div>
 
                 <!-- PASSWORD -->
@@ -187,7 +179,7 @@
                     <input
                       type="password"
                       id="confirmPassword"
-                      name="confirmPassword"
+                      name="password_confirmation"
                       placeholder="Confirm password"
                       autocomplete="new-password"
                       minlength="8"
@@ -203,20 +195,22 @@
                     </button>
                   </div>
                 </div>
+                @error('password')<div class="col-12 text-danger small">{{ $message }}</div>@enderror
 
                 <!-- TERMS -->
 
                 <div class="col-12">
                   <div class="register-terms">
-                    <input type="checkbox" id="terms" required />
+                    <input type="checkbox" id="terms" name="terms" value="1" required />
 
                     <label for="terms">
                       I agree to the
-                      <a href="#">Terms & Conditions</a>
+                      <a href="{{ route('terms-and-conditions') }}">Terms & Conditions</a>
                       and
-                      <a href="#">Privacy Policy</a>.
+                      <a href="{{ route('privacy-policy') }}">Privacy Policy</a>.
                     </label>
                   </div>
+                  @error('terms')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                 </div>
 
                 <!-- REGISTER BUTTON -->
